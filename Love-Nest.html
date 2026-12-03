@@ -74,6 +74,8 @@ button:focus-visible,a:focus-visible{outline:3px solid #FFB1C6;outline-offset:2p
 .stat .lb{font-size:12px;color:var(--ink-soft)}
 .stat .vl{font-size:16px;font-weight:800;font-family:var(--font-display);color:var(--ink);line-height:1.3}
 .stat .sub{font-size:11px;color:var(--ink-soft);margin-top:1px}
+.stat-click{cursor:pointer;transition:.2s}
+.stat-click:hover{transform:translateY(-2px);box-shadow:0 12px 24px rgba(255,139,167,.22)}
 
 /* ============ 区块标题 ============ */
 .sec-h{display:flex;align-items:center;gap:8px;margin:24px 4px 12px}
@@ -444,7 +446,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #FFB1C6;outline-offset:2p
     <div class="stat"><span class="ic c-yellow"><svg class="i"><use href="#i-clock" xlink:href="#i-clock"/></svg></span><div><div class="lb">本月共学时长</div><div class="vl" id="stMonMin">0 分钟</div><div class="sub" id="stMonMinSub">每月 1 号重新计算</div></div></div>
     <div class="stat"><span class="ic c-mint"><svg class="i"><use href="#i-star" xlink:href="#i-star"/></svg></span><div><div class="lb">本月打卡次数</div><div class="vl" id="stMonCnt">0 天</div><div class="sub" id="stMonCntSub">两人都学习（本月）</div></div></div>
     <div class="stat"><span class="ic c-peach"><svg class="i"><use href="#i-book" xlink:href="#i-book"/></svg></span><div><div class="lb">累计共学时长</div><div class="vl" id="stTotMin">0 分钟</div><div class="sub" id="stTotMinSub">从 10-07 起累积</div></div></div>
-    <div class="stat"><span class="ic c-blue"><svg class="i"><use href="#i-heart" xlink:href="#i-heart"/></svg></span><div><div class="lb">累计打卡次数</div><div class="vl" id="stTotCnt">0 天</div><div class="sub" id="stTotCntSub">两人都学习（累计）</div></div></div>
+    <div class="stat stat-click" id="meetStat" role="button" tabindex="0" aria-label="累计见面，点击编辑次数和天数"><span class="ic c-blue"><svg class="i"><use href="#i-heart" xlink:href="#i-heart"/></svg></span><div><div class="lb">累计见面</div><div class="vl" id="stMeetCnt">1 次</div><div class="sub" id="stMeetDays">共 2 天 · 点击编辑</div></div></div>
   </section>
 
   <!-- ===== 视图：今日 ===== -->
@@ -646,6 +648,10 @@ button:focus-visible,a:focus-visible{outline:3px solid #FFB1C6;outline-offset:2p
       <div class="field"><label>下次见面日期</label><input type="date" id="sMeet"></div>
     </div>
     <div class="settings-row">
+      <div class="field"><label>累计见面次数（人工可改）</label><input type="number" id="sMeetCount" min="0" max="999"></div>
+      <div class="field"><label>累计见面天数（人工可改）</label><input type="number" id="sMeetDays" min="0" max="9999"></div>
+    </div>
+    <div class="settings-row">
       <div class="field"><label>城市 A</label><input type="text" id="sCityA" maxlength="12" list="cityList" placeholder="如：成都"></div>
       <div class="field"><label>城市 B</label><input type="text" id="sCityB" maxlength="12" list="cityList" placeholder="如：北京"></div>
     </div>
@@ -824,7 +830,7 @@ const LS_KEY = 'qlp-couple-study-v2';
 function defaults() {
   const t = todayStr();
   return {
-    couple: { nameA: '兔兔', nameB: '熊熊', cityA: '成都', cityB: '北京', distance: '1525 km', startDate: '2026-10-07', meetDate: addDays(t, 30) },
+    couple: { nameA: '兔兔', nameB: '熊熊', cityA: '成都', cityB: '北京', distance: '1525 km', startDate: '2026-10-07', meetDate: addDays(t, 30), meetCount: 1, meetDays: 2, lastMeetAuto: '' },
     records: {},
     memos: [],
     notes: [],
@@ -840,6 +846,13 @@ function load() {
       d.memos = Array.isArray(d.memos) ? d.memos : [];
       d.notes = Array.isArray(d.notes) ? d.notes : [];
       d.moments = Array.isArray(d.moments) ? d.moments : [];
+      // 兼容旧版：补累计见面字段；已过的见面日期视为已手动计入，避免首次部署重复 +1
+      if (!d.couple || typeof d.couple !== 'object') d.couple = {};
+      if (!('meetCount' in d.couple)) {
+        d.couple.meetCount = 1;
+        d.couple.meetDays = 2;
+        d.couple.lastMeetAuto = (d.couple.meetDate && dayDiff(todayStr(), d.couple.meetDate) >= 0) ? d.couple.meetDate : '';
+      }
       // 旧版数据或被旧云端清空（无 initialized 标记）：恢复预置的两条历史
       if (!d.period || d.period.initialized !== true) {
         const old = d.period || {};
@@ -1315,7 +1328,7 @@ function renderStats() {
   $('#stMeet').textContent = md > 0 ? '还有 ' + md + ' 天' : (md === 0 ? '就是今天！' : '已经见过啦');
   $('#stMeetSub').textContent = c.meetDate;
   const mk = todayStr().slice(0, 7);
-  let monthMin = 0, monthCnt = 0, totMin = 0, totCnt = 0;
+  let monthMin = 0, monthCnt = 0, totMin = 0;
   Object.keys(data.records).forEach(ds => {
     const recs = data.records[ds];
     if (!recs || !recs.length) return;
@@ -1324,7 +1337,7 @@ function renderStats() {
     const inMonth = ds.slice(0, 7) === mk;
     if (inMonth) monthMin += mins;
     const hasA = recs.some(r => r.who === 'A'), hasB = recs.some(r => r.who === 'B');
-    if (hasA && hasB) { totCnt++; if (inMonth) monthCnt++; }
+    if (hasA && hasB && inMonth) monthCnt++;
   });
   const monthLabel = Number(mk.slice(5)) + ' 月 1 号起';
   $('#stMonMin').textContent = monthMin ? monthMin.toLocaleString() + ' 分钟' : '0 分钟';
@@ -1333,8 +1346,18 @@ function renderStats() {
   $('#stMonCntSub').textContent = monthLabel + ' · 两人都学';
   $('#stTotMin').textContent = totMin ? totMin.toLocaleString() + ' 分钟' : '0 分钟';
   $('#stTotMinSub').textContent = '从 ' + c.startDate + ' 起累积';
-  $('#stTotCnt').textContent = totCnt + ' 天';
-  $('#stTotCntSub').textContent = '两人都学（全部日期）';
+  $('#stMeetCnt').textContent = c.meetCount + ' 次';
+  $('#stMeetDays').textContent = '共 ' + c.meetDays + ' 天 · 点击编辑';
+}
+/* 见面日自动累加：到了 meetDate 当天且该日期未自动计过，则次数 +1（天数由人工编辑） */
+function meetAutoCheck() {
+  const c = data.couple;
+  if (!c.meetDate) return;
+  if (dayDiff(todayStr(), c.meetDate) >= 0 && c.lastMeetAuto !== c.meetDate) {
+    c.meetCount = Math.max(0, Math.round(Number(c.meetCount) || 0) + 1);
+    c.lastMeetAuto = c.meetDate;
+    persist(data);
+  }
 }
 
 /* ============ 渲染：日期导航 ============ */
@@ -1612,18 +1635,22 @@ $('#calGrid').addEventListener('click', e => {
 });
 
 /* ============ 设置 ============ */
-$('#openSettings').addEventListener('click', () => {
+function openSettingsMask() {
   const c = data.couple;
   $('#sNameA').value = c.nameA; $('#sNameB').value = c.nameB;
   $('#sCityA').value = c.cityA; $('#sCityB').value = c.cityB;
   $('#sDist').value = c.distance;
   $('#sStart').value = c.startDate; $('#sMeet').value = c.meetDate;
+  $('#sMeetCount').value = c.meetCount; $('#sMeetDays').value = c.meetDays;
   distHintText();
   fillCloudUI();
   refreshCloudStatus();
   updateBuildInfo();
   openMask('setMask');
-});
+}
+$('#openSettings').addEventListener('click', openSettingsMask);
+$('#meetStat').addEventListener('click', openSettingsMask);
+$('#meetStat').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSettingsMask(); } });
 $('#sCityA').addEventListener('input', distHintText);
 $('#sCityB').addEventListener('input', distHintText);
 $('#saveSettings').addEventListener('click', () => {
@@ -1637,7 +1664,10 @@ $('#saveSettings').addEventListener('click', () => {
     cityA, cityB,
     distance,
     startDate: $('#sStart').value || data.couple.startDate,
-    meetDate: $('#sMeet').value || data.couple.meetDate
+    meetDate: $('#sMeet').value || data.couple.meetDate,
+    meetCount: Math.max(0, Math.round(Number($('#sMeetCount').value) || 0)),
+    meetDays: Math.max(0, Math.round(Number($('#sMeetDays').value) || 0)),
+    lastMeetAuto: data.couple.lastMeetAuto || ''
   };
   readCloudFields();
   persist(data); closeMask('setMask'); render();
@@ -2244,7 +2274,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#annivM
 /* 页面长期挂着时跨到纪念日也能触发；离开纪念日则收起氛围层 */
 let _annivDay = todayStr();
 setInterval(() => {
-  if (todayStr() !== _annivDay) { _annivDay = todayStr(); annivSync(); periodAlertCheck(); }
+  if (todayStr() !== _annivDay) { _annivDay = todayStr(); annivSync(); periodAlertCheck(); meetAutoCheck(); }
 }, 60000);
 
 /* ============ 视图切换 & 初始化 ============ */
@@ -2253,6 +2283,7 @@ window.addEventListener('hashchange', () => {
   switchView(VIEWS.includes(v) ? v : 'today');
 });
 switchView(VIEWS.includes(location.hash.replace('#', '')) ? location.hash.replace('#', '') : 'today');
+meetAutoCheck();
 render();
 refreshCloudStatus();
 if (cloudOk()) cloudDownload(false);
