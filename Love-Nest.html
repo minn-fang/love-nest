@@ -77,6 +77,16 @@ button:focus-visible,a:focus-visible{outline:3px solid #FFB1C6;outline-offset:2p
 .stat-click{cursor:pointer;transition:.2s}
 .stat-click:hover{transform:translateY(-2px);box-shadow:0 12px 24px rgba(255,139,167,.22)}
 
+/* ============ 美食点餐入口 ============ */
+.food-entry{margin-top:14px;display:flex;align-items:center;gap:13px;background:linear-gradient(120deg,#FFF0C9 0%,#FFE3EC 60%,#E4F6EE 100%);border-radius:20px;padding:15px 18px;box-shadow:var(--shadow);transition:.2s}
+.food-entry:hover{transform:translateY(-2px);box-shadow:0 14px 26px rgba(255,139,167,.22)}
+.food-entry .food-ic{width:46px;height:46px;border-radius:15px;background:linear-gradient(135deg,#FFB37E,#FF8BA7);display:grid;place-items:center;color:#fff;flex:none;box-shadow:0 5px 12px rgba(255,139,167,.35)}
+.food-entry .food-tx{min-width:0;flex:1}
+.food-entry .food-tx b{font-family:var(--font-display);font-size:17px;display:block}
+.food-entry .food-tx small{font-size:12px;color:var(--ink-soft);display:block;margin-top:2px}
+.food-entry .food-go{color:var(--pink-deep);flex:none;width:34px;height:34px;border-radius:11px;background:rgba(255,255,255,.7);display:grid;place-items:center}
+@media(max-width:520px){.food-entry{padding:13px 14px;gap:10px}.food-entry .food-ic{width:40px;height:40px;border-radius:13px}}
+
 /* ============ 区块标题 ============ */
 .sec-h{display:flex;align-items:center;gap:8px;margin:24px 4px 12px}
 .sec-h .t{font-family:var(--font-display);font-size:18px}
@@ -449,6 +459,13 @@ button:focus-visible,a:focus-visible{outline:3px solid #FFB1C6;outline-offset:2p
     <div class="stat stat-click" id="meetStat" role="button" tabindex="0" aria-label="累计见面，点击编辑次数和天数"><span class="ic c-blue"><svg class="i"><use href="#i-heart" xlink:href="#i-heart"/></svg></span><div><div class="lb">累计见面</div><div class="vl" id="stMeetCnt">1 次</div><div class="sub" id="stMeetDays">共 2 天 · 点击编辑</div></div></div>
   </section>
 
+  <!-- ===== 美食点餐入口 ===== -->
+  <a class="food-entry" href="delicious-menu.html" id="foodEntry">
+    <span class="food-ic"><svg class="i" style="width:22px;height:22px"><use href="#i-utensils" xlink:href="#i-utensils"/></svg></span>
+    <span class="food-tx"><b>今天吃什么？</b><small>进入我们的私房点餐单，180 道美食在线点单</small></span>
+    <span class="food-go"><svg class="i" style="width:16px;height:16px"><use href="#i-chev-r" xlink:href="#i-chev-r"/></svg></span>
+  </a>
+
   <!-- ===== 视图：今日 ===== -->
   <section class="section on" id="today">
     <div class="sec-h">
@@ -756,6 +773,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #FFB1C6;outline-offset:2p
   <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 7.5h3l1.5-2.5h7L17 7.5h3a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.5a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="12" cy="13.5" r="3.6" fill="none" stroke="currentColor" stroke-width="1.9"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M8.5 11.5 12 15l3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19.5h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 2.7s7 7.7 7 12.1a7 7 0 1 1-14 0C5 10.4 12 2.7 12 2.7z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-utensils" viewBox="0 0 24 24"><path d="M7 2.5v7a3 3 0 0 0 2.4 2.94V21.5h-2v-9.06A3 3 0 0 1 5 9.5v-7zm3-2h2v9h1v2H9v-2h1v-9zm8.5 0c1.9 0 3.5 2 3.5 6.3 0 3.2-1.5 4.5-2.5 4.64V21.5h-2v-8.06C16.4 13.3 15 12 15 8.8c0-4.3 1.6-6.3 3.5-6.3z" fill="currentColor" stroke="none"/></symbol>
 </svg>
 
 <script>

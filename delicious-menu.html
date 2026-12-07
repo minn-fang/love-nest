@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="我们的私房点餐单 - 按菜系、时段、分类筛选美食，在线点单，还能添加新菜品。">
+<title>我们的私房点餐单 · 美味点餐小铺</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23FF8BA7' d='M7 2.5v7a3 3 0 0 0 2.4 2.94V21.5h-2v-9.06A3 3 0 0 1 5 9.5v-7h2zm0 2H6v5a1 1 0 0 0 1 1v-6zm3-2h2v9h1v2h-4v-2h1v-9zm8.5 0c1.9 0 3.5 2 3.5 6.3 0 3.2-1.5 4.5-2.5 4.64V21.5h-2v-8.06C16.4 13.3 15 12 15 8.8c0-4.3 1.6-6.3 3.5-6.3zm0 2c-.7 0-1.5 1-1.5 4.3s.8 3.3 1.5 3.3 1.5 0 1.5-3.3-.8-4.3-1.5-4.3z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://miaoda.feishu.cn">
+<link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin>
+<link href="https://miaoda.feishu.cn/fonts/css2?family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+<style>
+/* ============ 基础 ============ */
+:root{
+  --cream:#FFF6F1; --pink:#FF8BA7; --pink-deep:#F26D92; --pink-soft:#FFE3EC;
+  --peach:#FFB37E; --yellow:#FFD98E; --mint:#7FD4B8; --mint-soft:#DFF5EC;
+  --lav:#B9A0EC; --lav-soft:#F0EBFB; --ink:#59484E; --ink-soft:#9B8B90;
+  --font-display:'ZCOOL KuaiLe','YouYuan','幼圆','Microsoft YaHei',sans-serif;
+  --font-body:'PingFang SC','Microsoft YaHei',system-ui,-apple-system,sans-serif;
+  --shadow:0 8px 20px rgba(255,139,167,.14);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--font-body);color:var(--ink);background:var(--cream);min-height:100vh;line-height:1.6}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,textarea,select{font-family:inherit;font-size:16px}
+a{color:inherit;text-decoration:none}
+svg.i{width:18px;height:18px;display:inline-block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px;flex:none}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #FFB1C6;outline-offset:2px;border-radius:8px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ============ 背景装饰 ============ */
+.bg-deco{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.bg-deco i{position:absolute;border-radius:50%;opacity:.55}
+.bg-deco .b1{width:340px;height:340px;background:#FFE9F1;top:-90px;right:-80px}
+.bg-deco .b2{width:280px;height:280px;background:#E4F6EE;bottom:-80px;left:-90px}
+.bg-deco .b3{width:170px;height:170px;background:#FFF3DC;top:42%;left:-90px}
+.wrap{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:16px 16px 72px}
+
+/* ============ 顶栏 ============ */
+.topbar{display:flex;align-items:center;gap:12px;background:#fff;border-radius:20px;padding:12px 16px;box-shadow:var(--shadow)}
+.logo{display:flex;align-items:center;gap:10px;min-width:0}
+.logo .heart{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,#FFB1C6,#FF8BA7);display:grid;place-items:center;color:#fff;flex:none;box-shadow:0 4px 10px rgba(255,139,167,.4)}
+.logo h1{font-family:var(--font-display);font-size:20px;line-height:1.2;white-space:nowrap}
+.logo small{display:block;font-size:11px;color:var(--ink-soft);white-space:nowrap}
+.back-btn{margin-left:auto;display:flex;align-items:center;gap:5px;background:#FFF0F4;color:var(--pink-deep);border-radius:999px;padding:9px 15px;font-size:13px;font-weight:700;flex:none;transition:.2s}
+.back-btn:hover{background:var(--pink-soft)}
+
+/* ============ Hero ============ */
+.hero{margin-top:16px;border-radius:22px;padding:22px 20px;background:linear-gradient(120deg,#FFE3EC 0%,#FFF0DC 55%,#DFF5EC 100%);box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hero h2{font-family:var(--font-display);font-size:26px;line-height:1.3}
+.hero p{font-size:13px;color:var(--ink-soft);margin-top:6px;max-width:520px}
+.hero .hstats{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.hero .hstats span{background:rgba(255,255,255,.75);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700}
+.hero .hstats b{font-family:var(--font-display);color:var(--pink-deep);font-size:16px;margin-right:3px}
+.hero .bowl{position:absolute;right:-10px;bottom:-14px;width:120px;height:120px;color:#fff;opacity:.5}
+
+/* ============ 筛选 ============ */
+.filter-card{background:#fff;border-radius:22px;padding:16px;margin-top:14px;box-shadow:var(--shadow)}
+.search-row{display:flex;gap:10px;align-items:center}
+.search-box{flex:1;display:flex;align-items:center;gap:8px;border:2px solid #F3E4E8;border-radius:14px;padding:9px 12px;background:#FFFDFE;transition:.2s}
+.search-box:focus-within{border-color:var(--pink)}
+.search-box svg{color:var(--ink-soft)}
+.search-box input{border:none;outline:none;background:none;flex:1;min-width:0;color:var(--ink)}
+.reset-btn{flex:none;border-radius:14px;background:#F6ECEF;color:var(--ink-soft);padding:10px 14px;font-size:13px;font-weight:700;transition:.2s}
+.reset-btn:hover{background:#F0E0E5;color:var(--pink-deep)}
+.fgroup{margin-top:14px}
+.fgroup .lb{font-size:12px;color:var(--ink-soft);font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:5px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.fchip{border:2px solid #F3E4E8;background:#fff;color:var(--ink-soft);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;transition:.18s}
+.fchip:hover{border-color:var(--pink);color:var(--pink-deep)}
+.fchip.on{background:var(--pink);border-color:var(--pink);color:#fff;box-shadow:0 4px 10px rgba(255,139,167,.35)}
+
+/* ============ 区块标题 ============ */
+.sec-h{display:flex;align-items:center;gap:8px;margin:24px 4px 12px}
+.sec-h .t{font-family:var(--font-display);font-size:18px}
+.sec-h .cnt{font-size:12px;color:var(--ink-soft);background:#fff;padding:5px 11px;border-radius:999px}
+.add-btn{margin-left:auto;display:flex;align-items:center;gap:6px;background:var(--pink);color:#fff;border-radius:999px;padding:9px 16px;font-size:13px;font-weight:700;box-shadow:0 5px 12px rgba(255,139,167,.35);transition:.2s}
+.add-btn:hover{background:var(--pink-deep)}
+
+/* ============ 菜品卡片 ============ */
+.dish-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(min-width:700px){.dish-grid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:1000px){.dish-grid{grid-template-columns:repeat(4,1fr)}}
+.dish-card{background:#fff;border-radius:20px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;transition:.2s}
+.dish-card:hover{transform:translateY(-3px);box-shadow:0 14px 26px rgba(255,139,167,.22)}
+.ph{aspect-ratio:4/3;background:linear-gradient(135deg,#FFF0F4,#FFF7E8);display:grid;place-items:center;color:#F0B9C8;position:relative}
+.ph svg{width:42px;height:42px}
+.ph em{position:absolute;bottom:7px;font-size:10px;font-style:normal;color:#D9A6B5;font-weight:700;letter-spacing:.08em}
+.dish-img{aspect-ratio:4/3;width:100%;object-fit:cover;display:block}
+.dish-body{padding:12px 13px 13px;display:flex;flex-direction:column;flex:1;min-width:0}
+.dish-name{font-family:var(--font-display);font-size:16px;line-height:1.3;word-break:break-word}
+.tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+.tag{font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--pink-soft);color:var(--pink-deep)}
+.tag.mint{background:var(--mint-soft);color:#3FA98A}
+.tag.lav{background:var(--lav-soft);color:#8B6BC4}
+.desc{font-size:12px;color:var(--ink-soft);line-height:1.65;margin-top:8px;flex:1;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.dish-foot{display:flex;align-items:center;gap:8px;margin-top:10px}
+.price{font-family:var(--font-display);font-size:18px;color:var(--pink-deep)}
+.price small{font-size:11px}
+.cart-add{margin-left:auto;width:34px;height:34px;border-radius:12px;background:var(--pink-soft);color:var(--pink-deep);display:grid;place-items:center;transition:.18s;flex:none}
+.cart-add:hover{background:var(--pink);color:#fff}
+.del-dish{width:34px;height:34px;border-radius:12px;background:#F6ECEF;color:#C3ADB4;display:grid;place-items:center;transition:.18s;flex:none}
+.del-dish:hover{background:#FFE3E3;color:#E0618A}
+.empty{grid-column:1/-1;border-radius:18px;border:2px dashed #F4DEE4;background:#FFFBFD;padding:34px 16px;text-align:center;color:var(--ink-soft);font-size:14px}
+.empty svg{width:46px;height:46px;color:#FFC4D6;margin-bottom:8px}
+.empty .hint{font-size:12px;margin-top:4px}
+
+/* ============ 购物车悬浮按钮 ============ */
+.cart-fab{position:fixed;right:16px;bottom:18px;z-index:40;display:flex;align-items:center;gap:8px;background:var(--pink-deep);color:#fff;border-radius:999px;padding:12px 18px;font-size:14px;font-weight:700;box-shadow:0 10px 24px rgba(242,109,146,.45);transition:.2s}
+.cart-fab:hover{transform:translateY(-2px)}
+.cart-fab .badge{background:#fff;color:var(--pink-deep);border-radius:999px;min-width:22px;height:22px;display:grid;place-items:center;font-size:12px;padding:0 6px}
+
+/* ============ 抽屉与弹窗 ============ */
+.mask{position:fixed;inset:0;background:rgba(89,72,78,.38);backdrop-filter:blur(3px);display:none;align-items:flex-end;justify-content:center;z-index:50;padding:0}
+.mask.on{display:flex}
+@media(min-width:640px){.mask{align-items:center;padding:24px}}
+.modal{background:#fff;border-radius:26px 26px 0 0;width:100%;max-width:470px;padding:20px 20px 24px;max-height:88vh;overflow:auto;animation:up .25s ease}
+@keyframes up{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+@media(min-width:640px){.modal{border-radius:26px}}
+.modal-top{display:flex;align-items:center;gap:8px}
+.modal-top h3{font-family:var(--font-display);font-size:18px;flex:1}
+.modal-top .x{width:34px;height:34px;border-radius:11px;background:#F6ECEF;color:var(--ink-soft);display:grid;place-items:center;flex:none}
+.modal-top .x:hover{color:var(--pink-deep)}
+.field{margin-top:15px}
+.field label{font-size:12px;color:var(--ink-soft);display:block;margin-bottom:6px;font-weight:700}
+.field input,.field textarea,.field select{width:100%;border:2px solid #F3E4E8;border-radius:14px;padding:11px 12px;background:#FFFDFE;color:var(--ink);outline:none;transition:.2s}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--pink)}
+.field textarea{resize:vertical;min-height:78px}
+.field-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.new-inline{display:none;margin-top:8px;gap:8px}
+.new-inline.on{display:flex}
+.new-inline input{flex:1}
+.mini-btn{flex:none;border-radius:12px;background:var(--mint-soft);color:#3FA98A;font-weight:700;font-size:13px;padding:0 14px;transition:.2s}
+.mini-btn:hover{background:#C9ECDD}
+.meal-checks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.meal-checks label{display:flex;align-items:center;justify-content:center;gap:4px;border:2px solid #F3E4E8;border-radius:13px;padding:9px 4px;font-size:13px;font-weight:700;color:var(--ink-soft);margin:0;cursor:pointer;transition:.18s}
+.meal-checks input{accent-color:var(--pink);width:15px;height:15px}
+.meal-checks label.on{border-color:var(--pink);background:#FFF0F4;color:var(--pink-deep)}
+.modal-ft{display:flex;gap:10px;margin-top:20px}
+.btn{flex:1;border-radius:16px;padding:12px;font-weight:700;font-size:15px;transition:.2s}
+.btn-ghost{background:#F6ECEF;color:var(--ink-soft)}
+.btn-ghost:hover{background:#F0E0E5}
+.btn-main{background:var(--pink);color:#fff;box-shadow:0 6px 14px rgba(255,139,167,.35)}
+.btn-main:hover{background:var(--pink-deep)}
+.hint-txt{font-size:11px;color:var(--ink-soft);margin-top:5px;line-height:1.5}
+
+/* 购物车抽屉 */
+.drawer-mask{position:fixed;inset:0;background:rgba(89,72,78,.38);z-index:48;display:none}
+.drawer-mask.on{display:block}
+.cart-drawer{position:fixed;top:0;right:0;bottom:0;width:min(400px,88vw);background:#fff;z-index:49;transform:translateX(100%);transition:.28s ease;display:flex;flex-direction:column;box-shadow:-12px 0 30px rgba(89,72,78,.18)}
+.cart-drawer.on{transform:none}
+.cart-drawer .cd-head{display:flex;align-items:center;gap:8px;padding:18px 18px 14px;border-bottom:2px dashed #F4DEE4}
+.cart-drawer .cd-head h3{font-family:var(--font-display);font-size:18px;flex:1}
+.cd-items{flex:1;overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.cd-empty{text-align:center;color:var(--ink-soft);font-size:13px;margin-top:40px}
+.cd-empty svg{width:44px;height:44px;color:#FFC4D6;margin-bottom:8px}
+.cd-item{display:flex;gap:10px;align-items:center;background:#FFF7FA;border-radius:15px;padding:10px 12px}
+.cd-item .nm{font-size:13px;font-weight:700;flex:1;min-width:0;word-break:break-word}
+.qty{display:flex;align-items:center;gap:8px;flex:none}
+.qty button{width:26px;height:26px;border-radius:9px;background:#fff;color:var(--pink-deep);font-weight:800;box-shadow:0 2px 6px rgba(255,139,167,.2);display:grid;place-items:center}
+.qty span{font-size:13px;font-weight:700;min-width:18px;text-align:center}
+.cd-item .pr{font-size:12px;color:var(--pink-deep);font-weight:700;flex:none;min-width:52px;text-align:right}
+.cd-foot{padding:14px 16px 18px;border-top:2px dashed #F4DEE4}
+.cd-total{display:flex;justify-content:space-between;font-size:14px;font-weight:700;margin-bottom:12px}
+.cd-total b{font-family:var(--font-display);font-size:22px;color:var(--pink-deep)}
+.checkout-btn{width:100%;background:var(--pink);color:#fff;border-radius:16px;padding:13px;font-weight:700;font-size:15px;box-shadow:0 6px 14px rgba(255,139,167,.35);transition:.2s}
+.checkout-btn:hover{background:var(--pink-deep)}
+.checkout-btn:disabled{background:#E7D7DC;box-shadow:none;cursor:not-allowed}
+
+/* ============ Toast ============ */
+.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%) translateY(24px);background:#5B4B52;color:#fff;padding:12px 20px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:60;box-shadow:0 10px 24px rgba(0,0,0,.22);max-width:88vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ============ 窄屏微调 ============ */
+@media(max-width:520px){
+  .logo h1{font-size:17px}
+  .back-btn{padding:8px 12px;font-size:12px}
+  .hero{padding:18px 16px}
+  .hero h2{font-size:22px}
+  .hero .bowl{width:84px;height:84px}
+  .field-2{grid-template-columns:1fr}
+  .meal-checks{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== 背景装饰 ===== -->
+<div class="bg-deco" aria-hidden="true">
+  <i class="b1"></i><i class="b2"></i><i class="b3"></i>
+</div>
+
+<div class="wrap">
+
+  <!-- ===== 顶栏 ===== -->
+  <header class="topbar">
+    <div class="logo">
+      <span class="heart"><svg class="i" style="width:20px;height:20px"><use href="#i-utensils" xlink:href="#i-utensils"/></svg></span>
+      <div><h1>我们的私房点餐单</h1><small>两个人的小厨房，今天想吃点什么呀</small></div>
+    </div>
+    <a class="back-btn" href="Love-Nest.html"><svg class="i" style="width:15px;height:15px"><use href="#i-back" xlink:href="#i-back"/></svg>返回小窝</a>
+  </header>
+
+  <!-- ===== Hero ===== -->
+  <section class="hero">
+    <h2>今天吃什么？我来帮你选</h2>
+    <p>按菜系、早中晚时段和菜品分类筛选，看中就加入购物车；也可以把新学的菜加进来，慢慢攒成我们的专属菜单。</p>
+    <div class="hstats">
+      <span><b id="hDish">0</b>道菜品</span>
+      <span><b id="hCuisine">0</b>种菜系</span>
+      <span><b id="hCat">0</b>个分类</span>
+    </div>
+    <svg class="bowl" viewBox="0 0 24 24"><use href="#i-bowl" xlink:href="#i-bowl"/></svg>
+  </section>
+
+  <!-- ===== 筛选 ===== -->
+  <section class="filter-card">
+    <div class="search-row">
+      <div class="search-box">
+        <svg class="i" style="width:16px;height:16px"><use href="#i-search" xlink:href="#i-search"/></svg>
+        <input id="searchInput" type="text" placeholder="搜索菜名或描述，比如：鱼、麻辣、排骨">
+      </div>
+      <button class="reset-btn" id="resetBtn">重置筛选</button>
+    </div>
+    <div class="fgroup">
+      <div class="lb">地区菜系</div>
+      <div class="chips" id="cuisineChips"></div>
+    </div>
+    <div class="fgroup">
+      <div class="lb">用餐时段</div>
+      <div class="chips" id="mealChips"></div>
+    </div>
+    <div class="fgroup">
+      <div class="lb">菜品分类</div>
+      <div class="chips" id="catChips"></div>
+    </div>
+  </section>
+
+  <!-- ===== 菜品列表 ===== -->
+  <div class="sec-h">
+    <span class="t">菜单</span>
+    <span class="cnt" id="dishCount">0 道</span>
+    <button class="add-btn" id="openAdd"><svg class="i" style="width:15px;height:15px"><use href="#i-plus" xlink:href="#i-plus"/></svg>添加新菜品</button>
+  </div>
+  <div class="dish-grid" id="dishGrid"></div>
+
+</div>
+
+<!-- ===== 购物车悬浮按钮 ===== -->
+<button class="cart-fab" id="cartFab"><svg class="i" style="width:18px;height:18px"><use href="#i-cart" xlink:href="#i-cart"/></svg>购物车<span class="badge" id="cartBadge">0</span></button>
+
+<!-- ===== 购物车抽屉 ===== -->
+<div class="drawer-mask" id="drawerMask"></div>
+<aside class="cart-drawer" id="cartDrawer" aria-label="购物车">
+  <div class="cd-head">
+    <h3>我的购物车</h3>
+    <button class="x" id="closeCart" aria-label="关闭购物车"><svg class="i"><use href="#i-close" xlink:href="#i-close"/></svg></button>
+  </div>
+  <div class="cd-items" id="cdItems"></div>
+  <div class="cd-foot">
+    <div class="cd-total"><span>合计</span><b id="cdTotal">¥0</b></div>
+    <button class="checkout-btn" id="checkoutBtn" disabled>去结算</button>
+  </div>
+</aside>
+
+<!-- ===== 添加菜品弹窗 ===== -->
+<div class="mask" id="addMask">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="addTitle">
+    <div class="modal-top">
+      <h3 id="addTitle">添加新菜品</h3>
+      <button class="x" data-close aria-label="关闭"><svg class="i"><use href="#i-close" xlink:href="#i-close"/></svg></button>
+    </div>
+    <div class="field">
+      <label for="fName">菜名</label>
+      <input id="fName" type="text" placeholder="比如：蒜蓉粉丝蒸虾">
+    </div>
+    <div class="field-2">
+      <div class="field">
+        <label for="fPrice">价格（元）</label>
+        <input id="fPrice" type="number" min="0" step="1" placeholder="0">
+      </div>
+      <div class="field">
+        <label for="fImg">菜谱照片（可选，留空即可）</label>
+        <input id="fImg" type="text" placeholder="粘贴图片链接，留空显示占位">
+      </div>
+    </div>
+    <div class="field">
+      <label for="fCuisine">地区菜系（可以新增）</label>
+      <select id="fCuisine"></select>
+      <div class="new-inline" id="newCuisineBox">
+        <input id="newCuisineInput" type="text" placeholder="输入新菜系名称，如：东北菜">
+        <button class="mini-btn" id="addCuisineBtn">添加</button>
+      </div>
+    </div>
+    <div class="field">
+      <label for="fCat">菜品分类（可以新增）</label>
+      <select id="fCat"></select>
+      <div class="new-inline" id="newCatBox">
+        <input id="newCatInput" type="text" placeholder="输入新分类名称，如：轻食沙拉">
+        <button class="mini-btn" id="addCatBtn">添加</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>用餐时段（可多选）</label>
+      <div class="meal-checks" id="mealChecks"></div>
+    </div>
+    <div class="field">
+      <label for="fDesc">菜谱描述</label>
+      <textarea id="fDesc" placeholder="写写这道菜的口味、食材或做法亮点"></textarea>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-ghost" data-close>取消</button>
+      <button class="btn btn-main" id="saveDishBtn">保存菜品</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Toast ===== -->
+<div class="toast" id="toast"></div>
+
+<!-- ===== SVG 图标库 ===== -->
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-utensils" viewBox="0 0 24 24">
+    <path d="M7 2.5v7a3 3 0 0 0 2.4 2.94V21.5h-2v-9.06A3 3 0 0 1 5 9.5v-7zm3-2h2v9h1v2H9v-2h1v-9zm8.5 0c1.9 0 3.5 2 3.5 6.3 0 3.2-1.5 4.5-2.5 4.64V21.5h-2v-8.06C16.4 13.3 15 12 15 8.8c0-4.3 1.6-6.3 3.5-6.3z"/>
+  </symbol>
+  <symbol id="i-bowl" viewBox="0 0 24 24">
+    <path d="M3 11h18a9 9 0 0 1-18 0zm9-7v3m-4-2v2.5M16 5v2.5M4 16h16M12 16v5.5"/>
+  </symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3h2.2l2.3 12.5h12.2l2-9H6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7m-9 0 1 13h8l1-13M10 11v6m4-6v6"/></symbol>
+</svg>
+
+<script>
+/* ============ 内置菜品数据（照片字段 img 留空） ============ */
+const MEALS = ['早餐','午餐','晚餐','夜宵'];
+const DEFAULT_DISHES = [
+{id:1,name:'夫妻肺片',price:36,cuisine:'川菜',meals:['午餐','晚餐','夜宵'],cat:'凉菜卤味',img:'',desc:'牛肚牛肉薄片淋红油花椒，麻辣浓香、筋道入味，经典川味凉拌。'},
+{id:2,name:'口水鸡',price:32,cuisine:'川菜',meals:['午餐','晚餐','夜宵'],cat:'凉菜卤味',img:'',desc:'嫩鸡块浸在麻辣红油里，花生碎提香，一口唤醒味蕾。'},
+{id:3,name:'蒜泥白肉',price:28,cuisine:'川菜',meals:['午餐','晚餐'],cat:'凉菜卤味',img:'',desc:'薄片五花肉卷上蒜泥红油，肥而不腻、蒜香浓郁。'},
+{id:4,name:'棒棒鸡',price:30,cuisine:'川菜',meals:['午餐','晚餐','夜宵'],cat:'凉菜卤味',img:'',desc:'鸡肉撕成细丝，淋芝麻麻辣汁，麻香醇厚、丝缕入味。'},
+{id:5,name:'怪味鸡丝',price:28,cuisine:'川菜',meals:['午餐','晚餐'],cat:'凉菜卤味',img:'',desc:'麻辣酸甜咸鲜齐聚，味道层次丰富，越吃越有味。'},
+{id:6,name:'麻辣兔丁',price:38,cuisine:'川菜',meals:['午餐','晚餐','夜宵'],cat:'凉菜卤味',img:'',desc:'兔肉丁干香有嚼劲，花椒麻辣突出，下酒又下饭。'},
+{id:7,name:'泡椒凤爪',price:18,cuisine:'川菜',meals:['午餐','晚餐','夜宵'],cat:'凉菜卤味',img:'',desc:'凤爪泡进酸辣泡椒汁，皮脆筋弹，追剧解馋小食。'},
+{id:8,name:'凉拌折耳根',price:16,cuisine:'川菜',meals:['午餐','晚餐','夜宵'],cat:'凉菜卤味',img:'',desc:'折耳根嫩叶拌红油，腥香独特、清脆爽口，川人挚爱。'},
+{id:9,name:'白切鸡',price:48,cuisine:'粤菜',meals:['午餐','晚餐'],cat:'凉菜卤味',img:'',desc:'浸熟土鸡皮爽肉滑，蘸姜葱酱，原汁原味、清淡鲜美。'},
+{id:10,name:'盐水鸭',price:40,cuisine:'苏菜',meals:['午餐','晚餐'],cat:'凉菜卤味',img:'',desc:'鸭肉皮白肉嫩、咸淡适中，带淡淡桂花香，冷吃最雅致。'},
+{id:11,name:'凉拌海蜇皮',price:26,cuisine:'家常风味',meals:['午餐','晚餐','夜宵'],cat:'凉菜卤味',img:'',desc:'海蜇丝脆爽弹牙，拌香醋蒜末，开胃解腻。'},
+{id:12,name:'凉拌木耳',price:14,cuisine:'家常风味',meals:['早餐','午餐','晚餐','夜宵'],cat:'凉菜卤味',img:'',desc:'黑木耳爽脆，配红椒丝香醋，清爽低脂的开胃小菜。'},
+{id:13,name:'凉拌黄瓜',price:12,cuisine:'家常风味',meals:['早餐','午餐','晚餐','夜宵'],cat:'凉菜卤味',img:'',desc:'拍黄瓜拌蒜香醋汁，清脆水润，解腻又下饭。'},
+{id:14,name:'凉拌海带丝',price:12,cuisine:'家常风味',meals:['午餐','晚餐','夜宵'],cat:'凉菜卤味',img:'',desc:'海带丝软韧，蒜香醋味清新，补碘又爽口。'},
+{id:15,name:'凉拌豆腐皮',price:14,cuisine:'家常风味',meals:['午餐','晚餐','夜宵'],cat:'凉菜卤味',img:'',desc:'豆腐皮筋道，裹香辣酱汁，豆香浓郁。'},
+{id:16,name:'凉拌秋葵',price:18,cuisine:'家常风味',meals:['午餐','晚餐','夜宵'],cat:'凉菜卤味',img:'',desc:'秋葵焯后淋芥末生抽，黏滑脆嫩、清鲜爽口。'},
+{id:17,name:'卤牛肉',price:48,cuisine:'家常风味',meals:['午餐','晚餐','夜宵'],cat:'凉菜卤味',img:'',desc:'牛腱子慢卤入味，切片紧实有嚼劲，酱香浓郁。'},
+{id:18,name:'卤鸡爪',price:22,cuisine:'家常风味',meals:['午餐','晚餐','夜宵'],cat:'凉菜卤味',img:'',desc:'鸡爪卤得软糯入味，咸香微甜，啃起来停不下。'},
+{id:19,name:'卤鸭脖',price:24,cuisine:'家常风味',meals:['午餐','晚餐','夜宵'],cat:'凉菜卤味',img:'',desc:'鸭脖麻辣鲜香、肉质紧实，越啃越上头的夜宵。'},
+{id:20,name:'卤猪蹄',price:36,cuisine:'家常风味',meals:['午餐','晚餐','夜宵'],cat:'凉菜卤味',img:'',desc:'猪蹄卤到软糯黏唇，咸香入味、满满胶原。'},
+{id:21,name:'回锅肉',price:38,cuisine:'川菜',meals:['午餐','晚餐'],cat:'热菜荤菜',img:'',desc:'带皮五花肉先煮后炒，配青蒜与豆瓣酱，肥而不腻、咸香下饭。'},
+{id:22,name:'宫保鸡丁',price:32,cuisine:'川菜',meals:['午餐','晚餐'],cat:'热菜荤菜',img:'',desc:'鸡丁滑嫩、花生酥脆，糊辣荔枝口酸甜微辣，层次分明。'},
+{id:23,name:'鱼香肉丝',price:30,cuisine:'川菜',meals:['午餐','晚餐'],cat:'热菜荤菜',img:'',desc:'不见鱼却有鱼香，酸甜咸辣平衡，笋丝木耳配肉丝，拌饭能多吃一碗。'},
+{id:24,name:'辣子鸡',price:42,cuisine:'川菜',meals:['午餐','晚餐'],cat:'热菜荤菜',img:'',desc:'鸡丁炸得干香，埋进满盘红辣椒里，外酥里嫩、麻辣过瘾。'},
+{id:25,name:'毛血旺',price:58,cuisine:'川菜',meals:['午餐','晚餐'],cat:'热菜荤菜',img:'',desc:'鸭血、毛肚、黄鳝齐聚红油浓汤，麻辣厚重、料足味浓。'},
+{id:26,name:'麻婆豆腐',price:26,cuisine:'川菜',meals:['午餐','晚餐'],cat:'热菜荤菜',img:'',desc:'嫩豆腐裹满麻辣红油，肉末酥香，麻辣烫鲜四味俱全，一勺拌饭最过瘾。'},
+{id:27,name:'灯影牛肉',price:46,cuisine:'川菜',meals:['午餐','晚餐','夜宵'],cat:'热菜荤菜',img:'',desc:'牛肉片薄如纸、香脆麻辣，灯下能透影，川味一绝。'},
+{id:28,name:'干煸肥肠',price:42,cuisine:'川菜',meals:['午餐','晚餐'],cat:'热菜荤菜',img:'',desc:'肥肠煸至干香，配花椒青椒，外韧里嫩、毫无腥气。'},
+{id:29,name:'陈皮兔丁',price:38,cuisine:'川菜',meals:['午餐','晚餐'],cat:'热菜荤菜',img:'',desc:'兔肉丁配陈皮干辣椒，干香微辣、带着橘香。'},
+{id:30,name:'樟茶鸭子',price:52,cuisine:'川菜',meals:['午餐','晚餐'],cat:'热菜荤菜',img:'',desc:'鸭子樟木茶叶熏制，皮酥肉嫩、茶香浓郁。'},
+{id:31,name:'东坡肘子',price:68,cuisine:'川菜',meals:['午餐','晚餐'],cat:'热菜荤菜',img:'',desc:'猪肘炖得酥烂软糯，酱汁红亮，肥而不腻、入口即化。'},
+{id:32,name:'九转大肠',price:52,cuisine:'鲁菜',meals:['午餐','晚餐'],cat:'热菜荤菜',img:'',desc:'猪大肠先焯后炸再慢烧，酸甜香辣咸五味交融，软嫩柔韧。'},
+{id:33,name:'木须肉',price:32,cuisine:'鲁菜',meals:['午餐','晚餐'],cat:'热菜荤菜',img:'',desc:'肉片、鸡蛋、木耳、黄瓜同炒，清爽不腻、咸鲜适口。'},
+{id:34,name:'油爆双脆',price:58,cuisine:'鲁菜',meals:['午餐','晚餐'],cat:'热菜荤菜',img:'',desc:'猪肚头鸡胗旺火油爆，脆嫩爽口、镬气十足。'},
+{id:35,name:'糟熘鱼片',price:46,cuisine:'鲁菜',meals:['午餐','晚餐'],cat:'热菜荤菜',img:'',desc:'鱼片滑嫩，香糟汁清甜，糟香浓郁、软而不腻。'},
+{id:36,name:'蜜汁叉烧',price:42,cuisine:'粤菜',meals:['午餐','晚餐'],cat:'热菜荤菜',img:'',desc:'梅肉裹麦芽糖蜜汁烤制，边缘微焦、内里软嫩，甜咸香浓。'},
+{id:37,name:'烧鹅',price:58,cuisine:'粤菜',meals:['午餐','晚餐'],cat:'热菜荤菜',img:'',desc:'烧鹅皮脆如琉璃，肉嫩多汁，蘸酸梅酱更解腻。'},
+{id:38,name:'红烧狮子头',price:46,cuisine:'苏菜',meals:['午餐','晚餐'],cat:'热菜荤菜',img:'',desc:'三分肥七分瘦手工剁成大肉丸，慢炖入味，松软鲜嫩。'},
+{id:39,name:'无锡排骨',price:44,cuisine:'苏菜',meals:['午餐','晚餐'],cat:'热菜荤菜',img:'',desc:'小排裹浓稠糖酱汁，色泽酱红、酥烂香甜。'},
+{id:40,name:'东坡肉',price:48,cuisine:'浙菜',meals:['午餐','晚餐'],cat:'热菜荤菜',img:'',desc:'方块五花肉慢炖酥烂，红亮油润、入口即化，肥而不腻。'},
+{id:41,name:'荔枝肉',price:38,cuisine:'闽菜',meals:['午餐','晚餐'],cat:'热菜荤菜',img:'',desc:'瘦肉切花炸成荔枝形，酸甜汁包裹，外酥里嫩、果香开胃。'},
+{id:42,name:'南煎肝',price:36,cuisine:'闽菜',meals:['午餐','晚餐'],cat:'热菜荤菜',img:'',desc:'猪肝切片煎制，酸甜酱汁包裹，鲜嫩不腥、闽味代表。'},
+{id:43,name:'辣椒炒肉',price:34,cuisine:'湘菜',meals:['午餐','晚餐'],cat:'热菜荤菜',img:'',desc:'青椒清甜带辣、前腿肉鲜嫩，大火快炒，湘式下饭第一名。'},
+{id:44,name:'小炒黄牛肉',price:46,cuisine:'湘菜',meals:['午餐','晚餐'],cat:'热菜荤菜',img:'',desc:'黄牛肉配小米辣爆炒，香辣紧实、镬气十足，越嚼越香。'},
+{id:45,name:'土匪猪肝',price:34,cuisine:'湘菜',meals:['午餐','晚餐'],cat:'热菜荤菜',img:'',desc:'猪肝大火快炒，配辣椒蒜片，香辣鲜嫩、镬气十足。'},
+{id:46,name:'腊味合蒸',price:48,cuisine:'湘菜',meals:['午餐','晚餐'],cat:'热菜荤菜',img:'',desc:'腊肉腊鱼腊鸡同蒸，咸香醇厚、烟熏味浓郁。'},
+{id:47,name:'徽州丸子',price:36,cuisine:'徽菜',meals:['午餐','晚餐'],cat:'热菜荤菜',img:'',desc:'猪肉手工打馅蒸制，圆润饱满、鲜嫩多汁，带淡淡徽州酱香。'},
+{id:48,name:'蒜香排骨',price:44,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'热菜荤菜',img:'',desc:'排骨炸至金黄，蒜香扑鼻，外酥里嫩、咸香适口。'},
+{id:49,name:'红烧肉',price:42,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'热菜荤菜',img:'',desc:'五花肉慢炖至酥软，糖色红亮、咸甜浓香，入口肥而不腻。'},
+{id:50,name:'糖醋排骨',price:44,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'热菜荤菜',img:'',desc:'小排炸后裹糖醋汁，外微酥、里软嫩，酸甜浓香。'},
+{id:51,name:'可乐鸡翅',price:32,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'热菜荤菜',img:'',desc:'鸡翅用可乐焖煮，酱汁浓稠裹身，甜香入味，新手也零失败。'},
+{id:52,name:'梅菜扣肉',price:42,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'热菜荤菜',img:'',desc:'五花肉配梅干菜蒸制，肉烂味香、咸鲜下饭。'},
+{id:53,name:'粉蒸肉',price:38,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'热菜荤菜',img:'',desc:'肉片裹米粉蒸至酥软，糯香不腻、入口即化。'},
+{id:54,name:'锅包肉',price:46,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'热菜荤菜',img:'',desc:'里脊炸酥后裹糖醋汁，外脆里嫩、酸甜开胃。'},
+{id:55,name:'京酱肉丝',price:34,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'热菜荤菜',img:'',desc:'肉丝拌甜面酱，配葱丝豆皮卷着吃，酱香浓郁。'},
+{id:56,name:'徽州毛豆腐',price:28,cuisine:'徽菜',meals:['午餐','晚餐'],cat:'热菜素菜',img:'',desc:'豆腐发酵长出白色绒毛，煎至金黄蘸辣酱，外酥里绵。'},
+{id:57,name:'西红柿炒鸡蛋',price:18,cuisine:'家常风味',meals:['早餐','午餐','晚餐'],cat:'热菜素菜',img:'',desc:'番茄出沙、鸡蛋蓬松，酸甜适口、汤汁拌饭，国民第一家常菜。'},
+{id:58,name:'蒜蓉西兰花',price:22,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'热菜素菜',img:'',desc:'西兰花焯水后与蒜蓉快炒，脆嫩清甜、蒜香清爽，低脂无负担。'},
+{id:59,name:'酸辣土豆丝',price:16,cuisine:'家常风味',meals:['早餐','午餐','晚餐'],cat:'热菜素菜',img:'',desc:'土豆丝爽脆，酸辣开胃，大火快炒锁住口感，百吃不厌。'},
+{id:60,name:'蒸鸡蛋羹',price:12,cuisine:'家常风味',meals:['早餐','午餐','晚餐'],cat:'热菜素菜',img:'',desc:'蛋液过筛温水蒸制，滑如布丁、嫩得入口即化，老少皆宜。'},
+{id:61,name:'蒜蓉空心菜',price:18,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'热菜素菜',img:'',desc:'空心菜大火快炒，蒜香浓郁、脆嫩不发黑。'},
+{id:62,name:'蚝油生菜',price:18,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'热菜素菜',img:'',desc:'生菜焯后淋蚝油汁，脆嫩清甜、鲜咸入味。'},
+{id:63,name:'清炒油麦菜',price:16,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'热菜素菜',img:'',desc:'油麦菜嫩绿清香，蒜片快炒，清爽低脂。'},
+{id:64,name:'干煸四季豆',price:22,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'热菜素菜',img:'',desc:'四季豆煸至微皱，肉末橄榄菜提香，干香下饭。'},
+{id:65,name:'虎皮青椒',price:16,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'热菜素菜',img:'',desc:'青椒煎出虎皮纹路，蒜香微辣、软嫩入味。'},
+{id:66,name:'红烧豆腐',price:18,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'热菜素菜',img:'',desc:'豆腐煎后红烧，外微焦里嫩滑，酱香浓郁。'},
+{id:67,name:'香煎豆腐',price:18,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'热菜素菜',img:'',desc:'老豆腐煎至两面金黄，蘸椒盐，外酥里嫩。'},
+{id:68,name:'鱼香茄子',price:22,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'热菜素菜',img:'',desc:'茄子软嫩，鱼香酸甜微辣，少油版一样下饭。'},
+{id:69,name:'红烧茄子',price:22,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'热菜素菜',img:'',desc:'茄子吸饱酱汁，软糯咸香、甜咸适口。'},
+{id:70,name:'地三鲜',price:24,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'热菜素菜',img:'',desc:'茄子土豆青椒过油后烩，绵软鲜香、东北名菜。'},
+{id:71,name:'手撕包菜',price:16,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'热菜素菜',img:'',desc:'包菜手撕旺火快炒，酸辣爽脆、镬气十足。'},
+{id:72,name:'醋溜白菜',price:14,cuisine:'家常风味',meals:['早餐','午餐','晚餐'],cat:'热菜素菜',img:'',desc:'大白菜帮醋溜，脆嫩酸爽、开胃解腻。'},
+{id:73,name:'清炒莴笋',price:16,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'热菜素菜',img:'',desc:'莴笋片脆嫩清香，简单清炒、爽口不腻。'},
+{id:74,name:'蒜蓉菠菜',price:16,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'热菜素菜',img:'',desc:'菠菜焯后蒜蓉快炒，补铁清爽、蒜香提味。'},
+{id:75,name:'香菇青菜',price:18,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'热菜素菜',img:'',desc:'香菇肥厚、青菜脆嫩，蚝油提鲜、清淡适口。'},
+{id:76,name:'芹菜炒香干',price:18,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'热菜素菜',img:'',desc:'芹菜脆爽、香干筋道，清淡下饭、豆香十足。'},
+{id:77,name:'干锅花菜',price:26,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'热菜素菜',img:'',desc:'花菜煸得干香，配五花肉辣椒，越嚼越香。'},
+{id:78,name:'韭菜炒蛋',price:16,cuisine:'家常风味',meals:['早餐','午餐','晚餐'],cat:'热菜素菜',img:'',desc:'韭菜辛香、鸡蛋蓬松，简单快炒、鲜嫩下饭。'},
+{id:79,name:'青椒炒蛋',price:16,cuisine:'家常风味',meals:['早餐','午餐','晚餐'],cat:'热菜素菜',img:'',desc:'青椒清甜微辣，鸡蛋金黄，家常快手菜。'},
+{id:80,name:'蚂蚁上树',price:22,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'热菜素菜',img:'',desc:'粉丝吸饱肉末酱汁，软糯入味、香辣下饭。'},
+{id:81,name:'水煮鱼',price:68,cuisine:'川菜',meals:['午餐','晚餐'],cat:'海鲜水产',img:'',desc:'草鱼片薄而嫩，浸在滚烫红汤里，麻辣鲜香、油而不腻。'},
+{id:82,name:'酸菜鱼',price:58,cuisine:'川菜',meals:['午餐','晚餐'],cat:'海鲜水产',img:'',desc:'黑鱼片配酸菜，酸辣开胃、鱼肉滑嫩，汤汁拌饭一绝。'},
+{id:83,name:'泡椒牛蛙',price:58,cuisine:'川菜',meals:['午餐','晚餐'],cat:'海鲜水产',img:'',desc:'牛蛙肉嫩弹，泡椒酸辣入味，越煮越香。'},
+{id:84,name:'葱烧海参',price:128,cuisine:'鲁菜',meals:['午餐','晚餐'],cat:'海鲜水产',img:'',desc:'章丘大葱爆香，海参软糯弹牙，浓油赤酱裹满全身。'},
+{id:85,name:'糖醋鲤鱼',price:58,cuisine:'鲁菜',meals:['午餐','晚餐'],cat:'海鲜水产',img:'',desc:'鲤鱼炸至翘尾挺立，浇上糖醋汁，外酥里嫩、酸甜开胃。'},
+{id:86,name:'油焖大虾',price:68,cuisine:'鲁菜',meals:['午餐','晚餐'],cat:'海鲜水产',img:'',desc:'大虾焖至红亮，酱汁鲜甜，虾肉弹牙、连壳都想嗦。'},
+{id:87,name:'清蒸鲈鱼',price:56,cuisine:'粤菜',meals:['午餐','晚餐'],cat:'海鲜水产',img:'',desc:'鲈鱼蒸至刚熟，淋豉油热油，肉质细嫩、清鲜不腥。'},
+{id:88,name:'松鼠鳜鱼',price:78,cuisine:'苏菜',meals:['午餐','晚餐'],cat:'海鲜水产',img:'',desc:'鳜鱼炸成松鼠形，淋番茄糖醋汁，外脆里嫩、酸甜可口。'},
+{id:89,name:'西湖醋鱼',price:62,cuisine:'浙菜',meals:['午餐','晚餐'],cat:'海鲜水产',img:'',desc:'草鱼现煮浇糖醋芡汁，鱼肉鲜嫩、酸甜清雅。'},
+{id:90,name:'龙井虾仁',price:68,cuisine:'浙菜',meals:['午餐','晚餐'],cat:'海鲜水产',img:'',desc:'鲜虾仁配龙井新茶，清鲜淡雅、弹牙爽口，茶香与河鲜相融。'},
+{id:91,name:'海蛎煎',price:28,cuisine:'闽菜',meals:['午餐','晚餐','夜宵'],cat:'海鲜水产',img:'',desc:'鲜海蛎配地瓜粉鸡蛋煎至边缘焦脆，蘸甜辣酱，海味十足。'},
+{id:92,name:'剁椒鱼头',price:66,cuisine:'湘菜',meals:['午餐','晚餐'],cat:'海鲜水产',img:'',desc:'花鲢鱼头铺满红剁椒蒸制，鲜辣入味、汤汁拌面一绝。'},
+{id:93,name:'口味虾',price:88,cuisine:'湘菜',meals:['晚餐','夜宵'],cat:'海鲜水产',img:'',desc:'小龙虾用紫苏香料焖煮，麻辣鲜香、越嗦越上头，夜宵标配。'},
+{id:94,name:'臭鳜鱼',price:68,cuisine:'徽菜',meals:['午餐','晚餐'],cat:'海鲜水产',img:'',desc:'鳜鱼腌制后闻着臭吃着香，蒜瓣肉紧实弹牙，红烧醇厚。'},
+{id:95,name:'清蒸多宝鱼',price:62,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'海鲜水产',img:'',desc:'多宝鱼肉质细嫩，清蒸淋豉油，清鲜不腥。'},
+{id:96,name:'清蒸石斑鱼',price:78,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'海鲜水产',img:'',desc:'石斑鱼蒸至刚熟，鱼肉紧实、原汁原味的鲜。'},
+{id:97,name:'白灼基围虾',price:48,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'海鲜水产',img:'',desc:'基围虾白灼锁住鲜甜，蘸姜醋，弹牙清爽。'},
+{id:98,name:'椒盐皮皮虾',price:68,cuisine:'家常风味',meals:['午餐','晚餐','夜宵'],cat:'海鲜水产',img:'',desc:'皮皮虾炸后椒盐翻炒，壳酥肉嫩、鲜香入味。'},
+{id:99,name:'蒜蓉粉丝蒸扇贝',price:36,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'海鲜水产',img:'',desc:'扇贝铺满金银蒜，粉丝吸饱汤汁，鲜香味浓。'},
+{id:100,name:'香辣蟹',price:88,cuisine:'家常风味',meals:['午餐','晚餐','夜宵'],cat:'海鲜水产',img:'',desc:'螃蟹斩块爆炒，麻辣鲜香、膏黄饱满。'},
+{id:101,name:'避风塘炒蟹',price:98,cuisine:'家常风味',meals:['午餐','晚餐','夜宵'],cat:'海鲜水产',img:'',desc:'蒜香面包糠炒蟹，金黄酥脆、蒜香浓郁。'},
+{id:102,name:'爆炒花蛤',price:26,cuisine:'家常风味',meals:['午餐','晚餐','夜宵'],cat:'海鲜水产',img:'',desc:'花蛤旺火快炒，辣中带鲜、个个开口。'},
+{id:103,name:'辣炒蛏子',price:32,cuisine:'家常风味',meals:['午餐','晚餐','夜宵'],cat:'海鲜水产',img:'',desc:'蛏子肥嫩，配辣椒葱段，鲜辣多汁。'},
+{id:104,name:'干锅虾',price:58,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'海鲜水产',img:'',desc:'鲜虾干锅煸香，外壳微酥、虾肉弹牙。'},
+{id:105,name:'酱爆鱿鱼',price:38,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'海鲜水产',img:'',desc:'鱿鱼卷裹浓郁酱汁，Q弹有嚼劲、酱香十足。'},
+{id:106,name:'红烧带鱼',price:32,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'海鲜水产',img:'',desc:'带鱼煎后红烧，外微酥、肉细嫩，咸鲜入味。'},
+{id:107,name:'酥炸小黄鱼',price:28,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'海鲜水产',img:'',desc:'小黄鱼炸得金黄酥脆，连骨都能嚼，鲜香下酒。'},
+{id:108,name:'清蒸生蚝',price:36,cuisine:'家常风味',meals:['午餐','晚餐','夜宵'],cat:'海鲜水产',img:'',desc:'生蚝清蒸保留原汁，肉质肥嫩、海味鲜甜。'},
+{id:109,name:'香辣牛蛙',price:58,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'海鲜水产',img:'',desc:'牛蛙块大火爆炒，香辣入味、腿肉饱满。'},
+{id:110,name:'蒜蓉粉丝蒸虾',price:42,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'海鲜水产',img:'',desc:'鲜虾开背铺蒜蓉，粉丝吸汁，鲜香味美。'},
+{id:111,name:'佛跳墙',price:168,cuisine:'闽菜',meals:['晚餐'],cat:'汤羹炖品',img:'',desc:'鲍鱼、海参、花胶文火慢煨，汤汁浓稠醇厚，山海珍味齐聚一坛。'},
+{id:112,name:'西湖牛肉羹',price:26,cuisine:'浙菜',meals:['午餐','晚餐'],cat:'汤羹炖品',img:'',desc:'牛肉末、香菇、蛋清勾成薄羹，顺滑鲜香、清淡暖胃。'},
+{id:113,name:'紫菜蛋花汤',price:10,cuisine:'家常风味',meals:['早餐','午餐','晚餐'],cat:'汤羹炖品',img:'',desc:'紫菜鲜香、蛋花轻盈，十分钟出锅的快手汤。'},
+{id:114,name:'玉米排骨汤',price:32,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'汤羹炖品',img:'',desc:'排骨炖出清甜，玉米胡萝卜软糯，汤头温润不腻。'},
+{id:115,name:'冬瓜排骨汤',price:30,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'汤羹炖品',img:'',desc:'排骨炖出清甜，冬瓜软糯化渣，清淡温润。'},
+{id:116,name:'萝卜排骨汤',price:28,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'汤羹炖品',img:'',desc:'白萝卜吸饱肉香，汤头清甜、暖胃不腻。'},
+{id:117,name:'莲藕排骨汤',price:32,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'汤羹炖品',img:'',desc:'莲藕粉糯、排骨鲜香，汤浓味醇、秋冬滋补。'},
+{id:118,name:'花生猪蹄汤',price:38,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'汤羹炖品',img:'',desc:'猪蹄炖得软糯，花生绵密，汤汁浓白、胶原满满。'},
+{id:119,name:'老母鸡汤',price:48,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'汤羹炖品',img:'',desc:'土鸡慢炖出金黄汤头，鲜香浓郁、滋补养人。'},
+{id:120,name:'乌鸡汤',price:46,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'汤羹炖品',img:'',desc:'乌鸡配枸杞红枣，汤色清亮、温润补气血。'},
+{id:121,name:'老鸭汤',price:42,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'汤羹炖品',img:'',desc:'老鸭炖至酥软，酸萝卜提鲜，解腻开胃。'},
+{id:122,name:'羊肉汤',price:38,cuisine:'家常风味',meals:['早餐','午餐','晚餐'],cat:'汤羹炖品',img:'',desc:'羊肉片嫩而不膻，奶白汤头、暖胃驱寒。'},
+{id:123,name:'番茄牛腩汤',price:42,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'汤羹炖品',img:'',desc:'牛腩酥烂、番茄酸甜，汤汁浓郁、拌饭一绝。'},
+{id:124,name:'鱼头豆腐汤',price:38,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'汤羹炖品',img:'',desc:'鱼头煎后炖出奶白汤，豆腐嫩滑、鲜掉眉毛。'},
+{id:125,name:'鲫鱼豆腐汤',price:32,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'汤羹炖品',img:'',desc:'鲫鱼炖汤浓白，豆腐入味，清淡鲜甜。'},
+{id:126,name:'三鲜汤',price:28,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'汤羹炖品',img:'',desc:'虾仁菌菇时蔬同煮，清鲜爽口、料足味美。'},
+{id:127,name:'酸辣汤',price:16,cuisine:'家常风味',meals:['早餐','午餐','晚餐'],cat:'汤羹炖品',img:'',desc:'木耳豆腐蛋花勾入酸辣汁，开胃醒神、暖身。'},
+{id:128,name:'胡辣汤',price:12,cuisine:'家常风味',meals:['早餐'],cat:'汤羹炖品',img:'',desc:'面筋豆皮牛肉粒煮成浓汤，胡椒辛辣、中原早餐。'},
+{id:129,name:'菌菇汤',price:24,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'汤羹炖品',img:'',desc:'多种菌菇慢炖，汤鲜味醇、低脂清爽。'},
+{id:130,name:'白菜豆腐汤',price:12,cuisine:'家常风味',meals:['早餐','午餐','晚餐'],cat:'汤羹炖品',img:'',desc:'白菜清甜、豆腐嫩滑，简单清淡的家常汤。'},
+{id:131,name:'腊味煲仔饭',price:36,cuisine:'粤菜',meals:['午餐','晚餐'],cat:'主食面食',img:'',desc:'丝苗米煲出金黄锅巴，腊肠腊肉油润飘香，香脆又满足。'},
+{id:132,name:'水晶虾饺',price:22,cuisine:'粤菜',meals:['早餐','午餐','夜宵'],cat:'主食面食',img:'',desc:'澄面皮薄如蝉翼，整颗鲜虾弹牙，一笼四只，早茶必点。'},
+{id:133,name:'蟹黄汤包',price:28,cuisine:'苏菜',meals:['早餐','午餐'],cat:'主食面食',img:'',desc:'薄皮里满是蟹黄鲜汤，先开窗、后喝汤，鲜香滚烫。'},
+{id:134,name:'担担面',price:18,cuisine:'川菜',meals:['午餐','晚餐'],cat:'主食面食',img:'',desc:'芽菜肉臊配麻辣酱汁，面条筋道、香辣开胃。'},
+{id:135,name:'钟水饺',price:16,cuisine:'川菜',meals:['午餐','晚餐'],cat:'主食面食',img:'',desc:'水饺淋红油甜蒜汁，皮薄馅嫩、微辣带回甜。'},
+{id:136,name:'龙抄手',price:16,cuisine:'川菜',meals:['午餐','晚餐'],cat:'主食面食',img:'',desc:'抄手皮薄馅大，原汤鲜香、麻辣味浓。'},
+{id:137,name:'甜水面',price:14,cuisine:'川菜',meals:['午餐','晚餐'],cat:'主食面食',img:'',desc:'面条粗韧，酱汁甜辣、花生碎提香。'},
+{id:138,name:'煎饼果子',price:9,cuisine:'家常风味',meals:['早餐'],cat:'主食面食',img:'',desc:'绿豆面糊摊薄饼，裹薄脆、葱花与面酱，街头早餐之王。'},
+{id:139,name:'上海小笼包',price:15,cuisine:'家常风味',meals:['早餐','夜宵'],cat:'主食面食',img:'',desc:'十八个褶子薄皮裹鲜汤，先咬小口吸汤，再蘸醋吃肉馅。'},
+{id:140,name:'皮蛋瘦肉粥',price:12,cuisine:'家常风味',meals:['早餐','夜宵'],cat:'主食面食',img:'',desc:'大米熬到绵密，皮蛋香、瘦肉嫩，撒葱花白胡椒，暖胃舒服。'},
+{id:141,name:'炸酱面',price:18,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'主食面食',img:'',desc:'手擀面拌上肉丁黄酱，配黄瓜丝、豆芽，酱香浓郁。'},
+{id:142,name:'重庆小面',price:16,cuisine:'家常风味',meals:['早餐','午餐','晚餐'],cat:'主食面食',img:'',desc:'麻辣红油汤底配筋道碱水面，花生碎芽菜提香，一碗醒神。'},
+{id:143,name:'蛋炒饭',price:14,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'主食面食',img:'',desc:'隔夜米饭粒粒分明，鸡蛋金黄油润，简单一碗却最考验火候。'},
+{id:144,name:'韭菜盒子',price:14,cuisine:'家常风味',meals:['早餐','午餐'],cat:'主食面食',img:'',desc:'烫面皮裹满韭菜鸡蛋馅，煎得两面金黄，外皮酥脆。'},
+{id:145,name:'武汉热干面',price:16,cuisine:'家常风味',meals:['早餐','午餐'],cat:'主食面食',img:'',desc:'碱水面拌芝麻酱、萝卜丁与酸豆角，香浓干香。'},
+{id:146,name:'生煎包',price:17,cuisine:'家常风味',meals:['早餐','午餐','夜宵'],cat:'主食面食',img:'',desc:'底壳焦脆、汤汁丰盈，撒上芝麻葱花，一口咬下小心烫嘴。'},
+{id:147,name:'兰州牛肉面',price:20,cuisine:'家常风味',meals:['早餐','午餐','晚餐'],cat:'主食面食',img:'',desc:'清汤萝卜、辣油蒜苗，一清二白三红四绿，面条筋道。'},
+{id:148,name:'刀削面',price:18,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'主食面食',img:'',desc:'面条棱形筋道，浇臊子陈醋，越嚼越香。'},
+{id:149,name:'葱油拌面',price:14,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'主食面食',img:'',desc:'小葱熬出葱油，拌面酱香、简单却惊艳。'},
+{id:150,name:'过桥米线',price:22,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'主食面食',img:'',desc:'滚烫鸡汤烫熟配料，米线爽滑、汤鲜味浓。'},
+{id:151,name:'螺蛳粉',price:18,cuisine:'家常风味',meals:['午餐','晚餐','夜宵'],cat:'主食面食',img:'',desc:'酸笋腐竹花生配筋道米粉，酸辣鲜爽、闻着臭吃着香。'},
+{id:152,name:'酸辣粉',price:14,cuisine:'家常风味',meals:['午餐','晚餐','夜宵'],cat:'主食面食',img:'',desc:'红薯粉筋道，酸辣开胃、花生碎增香。'},
+{id:153,name:'手抓饼',price:10,cuisine:'家常风味',meals:['早餐'],cat:'主食面食',img:'',desc:'饼皮层层酥脆，葱香浓郁，配豆浆刚刚好。'},
+{id:154,name:'肉夹馍',price:14,cuisine:'家常风味',meals:['早餐','午餐','晚餐'],cat:'主食面食',img:'',desc:'腊汁肉酥烂入味，白吉馍外脆内软，中式汉堡。'},
+{id:155,name:'黄焖鸡米饭',price:24,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'主食面食',img:'',desc:'鸡腿肉焖得鲜嫩，酱汁浓郁、拌饭吃超满足。'},
+{id:156,name:'冰糖银耳羹',price:16,cuisine:'家常风味',meals:['早餐','午餐','晚餐','夜宵'],cat:'甜品小吃',img:'',desc:'银耳慢炖出胶，配枸杞红枣，清甜润嗓，冷热都好喝。'},
+{id:157,name:'红糖冰粉',price:12,cuisine:'家常风味',meals:['午餐','晚餐','夜宵'],cat:'甜品小吃',img:'',desc:'冰粉滑嫩透亮，淋红糖水、山楂碎与花生，冰凉解辣。'},
+{id:158,name:'双皮奶',price:15,cuisine:'粤菜',meals:['午餐','晚餐','夜宵'],cat:'甜品小吃',img:'',desc:'水牛奶两次结皮，奶香浓郁、口感嫩滑，冷热皆宜。'},
+{id:159,name:'杨枝甘露',price:22,cuisine:'粤菜',meals:['午餐','晚餐'],cat:'甜品小吃',img:'',desc:'芒果西柚配西米椰浆，酸甜浓郁、料足清爽。'},
+{id:160,name:'桂花糕',price:16,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'甜品小吃',img:'',desc:'糯米糕软糯清甜，桂花香四溢、入口凉润。'},
+{id:161,name:'三大炮',price:14,cuisine:'川菜',meals:['午餐','晚餐','夜宵'],cat:'甜品小吃',img:'',desc:'糯米团裹黄豆粉，淋红糖汁，软糯香甜。'},
+{id:162,name:'叶儿粑',price:12,cuisine:'川菜',meals:['午餐','晚餐'],cat:'甜品小吃',img:'',desc:'糯米皮包芽菜肉馅，裹粽叶蒸制，清香软糯。'},
+{id:163,name:'驴打滚',price:16,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'甜品小吃',img:'',desc:'糯米卷裹红豆沙，滚满黄豆粉，软糯香甜。'},
+{id:164,name:'黑芝麻汤圆',price:12,cuisine:'家常风味',meals:['早餐','午餐','晚餐'],cat:'甜品小吃',img:'',desc:'汤圆皮糯、芝麻馅流心，甜香暖胃。'},
+{id:165,name:'红糖糍粑',price:14,cuisine:'家常风味',meals:['午餐','晚餐','夜宵'],cat:'甜品小吃',img:'',desc:'糍粑煎得微焦，淋红糖汁、撒黄豆粉，外脆里糯。'},
+{id:166,name:'麻团',price:10,cuisine:'家常风味',meals:['早餐'],cat:'甜品小吃',img:'',desc:'糯米芝麻球炸得空心酥脆，甜香软糯。'},
+{id:167,name:'葡式蛋挞',price:10,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'甜品小吃',img:'',desc:'挞皮层层酥脆，蛋液嫩滑、奶香浓郁。'},
+{id:168,name:'芒果布丁',price:16,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'甜品小吃',img:'',desc:'芒果香甜、布丁嫩滑，冷藏后清爽解腻。'},
+{id:169,name:'椰汁西米露',price:16,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'甜品小吃',img:'',desc:'西米Q弹、椰香浓郁，清甜顺滑。'},
+{id:170,name:'绿豆糕',price:14,cuisine:'家常风味',meals:['午餐','晚餐'],cat:'甜品小吃',img:'',desc:'绿豆沙细腻清甜，入口即化、配茶最妙。'},
+{id:171,name:'酸梅汤',price:8,cuisine:'家常风味',meals:['早餐','午餐','晚餐','夜宵'],cat:'饮品',img:'',desc:'乌梅山楂甘草熬煮，冰镇后酸甜生津，解腻消暑。'},
+{id:172,name:'柠檬红茶',price:12,cuisine:'家常风味',meals:['午餐','晚餐','夜宵'],cat:'饮品',img:'',desc:'红茶清香配鲜柠，酸甜冰爽、解腻提神。'},
+{id:173,name:'鲜榨西瓜汁',price:12,cuisine:'家常风味',meals:['午餐','晚餐','夜宵'],cat:'饮品',img:'',desc:'西瓜现榨、清甜无渣，冰镇解暑。'},
+{id:174,name:'珍珠奶茶',price:16,cuisine:'家常风味',meals:['午餐','晚餐','夜宵'],cat:'饮品',img:'',desc:'奶茶香浓、珍珠Q弹，少糖去冰刚刚好。'},
+{id:175,name:'蜂蜜金桔柠檬',price:14,cuisine:'家常风味',meals:['午餐','晚餐','夜宵'],cat:'饮品',img:'',desc:'金桔酸甜、蜂蜜润喉，清爽又好喝。'},
+{id:176,name:'红油火锅（双人）',price:128,cuisine:'家常风味',meals:['晚餐','夜宵'],cat:'火锅烧烤',img:'',desc:'牛油锅底麻辣醇厚，毛肚鸭肠肥牛涮起来，热气腾腾最适合相聚。'},
+{id:177,name:'烤羊肉串（2串）',price:12,cuisine:'家常风味',meals:['晚餐','夜宵'],cat:'火锅烧烤',img:'',desc:'羊腿肉肥瘦相间，孜然辣椒面烤得滋滋冒油，外焦里嫩。'},
+{id:178,name:'奥尔良烤鸡翅',price:16,cuisine:'家常风味',meals:['午餐','晚餐','夜宵'],cat:'火锅烧烤',img:'',desc:'鸡翅腌后烤得微焦，甜辣多汁、香气扑鼻。'},
+{id:179,name:'蒜香烤茄子',price:14,cuisine:'家常风味',meals:['晚餐','夜宵'],cat:'火锅烧烤',img:'',desc:'茄子烤软铺满蒜蓉辣椒，绵软入味、夜宵必点。'},
+{id:180,name:'蒜蓉烤生蚝',price:28,cuisine:'家常风味',meals:['晚餐','夜宵'],cat:'火锅烧烤',img:'',desc:'生蚝铺满蒜蓉炭烤，蚝肉肥嫩、蒜香浓郁。'}
+];
+
+/* ============ 状态与存储 ============ */
+const STORE_KEY='delicious-menu-dishes-v2';
+const CART_KEY='delicious-menu-cart-v1';
+let filters={q:'',cuisine:'全部',meal:'全部',cat:'全部'};
+let dishes=loadDishes();
+let cart=loadCart();
+
+function loadDishes(){
+  try{
+    const raw=localStorage.getItem(STORE_KEY);
+    if(raw){const arr=JSON.parse(raw);if(Array.isArray(arr))return arr;}
+ }catch(e){}
+  return DEFAULT_DISHES.map(d=>Object.assign({},d,{meals:d.meals.slice()}));
+}
+function saveDishes(){try{localStorage.setItem(STORE_KEY,JSON.stringify(dishes));}catch(e){toast('存储空间不足，未能保存');}}
+function loadCart(){
+  try{const raw=localStorage.getItem(CART_KEY);if(raw)return JSON.parse(raw)||{};}catch(e){}
+  return {};
+}
+function saveCart(){try{localStorage.setItem(CART_KEY,JSON.stringify(cart));}catch(e){}}
+
+/* ============ 工具函数 ============ */
+function $(s,el){return (el||document).querySelector(s);}
+function $$(s,el){return Array.prototype.slice.call((el||document).querySelectorAll(s));}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function uniq(arr){return Array.from(new Set(arr));}
+function cuisines(){return uniq(dishes.map(d=>d.cuisine));}
+function cats(){return uniq(dishes.map(d=>d.cat));}
+
+/* ============ 筛选芯片 ============ */
+function renderChips(){
+  renderChipGroup('#cuisineChips',['全部'].concat(cuisines()),'cuisine');
+  renderChipGroup('#mealChips',['全部'].concat(MEALS),'meal');
+  renderChipGroup('#catChips',['全部'].concat(cats()),'cat');
+}
+function renderChipGroup(sel,list,key){
+  $(sel).innerHTML=list.map(v=>'<button type="button" class="fchip'+(filters[key]===v?' on':'')+'" data-key="'+key+'" data-val="'+esc(v)+'">'+esc(v)+'</button>').join('');
+}
+function getFiltered(){
+  const q=filters.q.trim().toLowerCase();
+  return dishes.filter(d=>{
+    if(filters.cuisine!=='全部'&&d.cuisine!==filters.cuisine)return false;
+    if(filters.cat!=='全部'&&d.cat!==filters.cat)return false;
+    if(filters.meal!=='全部'&&d.meals.indexOf(filters.meal)<0)return false;
+    if(q&&d.name.toLowerCase().indexOf(q)<0&&d.desc.toLowerCase().indexOf(q)<0)return false;
+    return true;
+  });
+}
+
+/* ============ 菜品渲染 ============ */
+function renderDishes(){
+  const list=getFiltered();
+  $('#dishCount').textContent=list.length+' 道';
+  const grid=$('#dishGrid');
+  if(!list.length){
+    grid.innerHTML='<div class="empty"><svg class="i"><use href="#i-search" xlink:href="#i-search"/></svg><div>没有找到符合条件的菜品</div><div class="hint">换个筛选条件，或点右上角添加一道新菜</div></div>';
+    return;
+  }
+  grid.innerHTML=list.map(d=>{
+    const photo=d.img
+      ? '<img class="dish-img" src="'+esc(d.img)+'" alt="'+esc(d.name)+'">'
+      : '<div class="ph"><svg class="i" viewBox="0 0 24 24"><use href="#i-utensils" xlink:href="#i-utensils"/></svg><em>照片待添加</em></div>';
+    const mealTags=d.meals.map(m=>'<span class="tag mint">'+esc(m)+'</span>').join('');
+    return '<article class="dish-card">'
+      + photo
+      + '<div class="dish-body">'
+      + '<div class="dish-name">'+esc(d.name)+'</div>'
+      + '<div class="tags"><span class="tag">'+esc(d.cuisine)+'</span><span class="tag lav">'+esc(d.cat)+'</span>'+mealTags+'</div>'
+      + '<p class="desc">'+esc(d.desc)+'</p>'
+      + '<div class="dish-foot"><span class="price"><small>¥</small>'+d.price+'</span>'
+      + '<button type="button" class="del-dish" data-del="'+d.id+'" aria-label="删除'+esc(d.name)+'"><svg class="i" style="width:15px;height:15px"><use href="#i-trash" xlink:href="#i-trash"/></svg></button>'
+      + '<button type="button" class="cart-add" data-add="'+d.id+'" aria-label="把'+esc(d.name)+'加入购物车"><svg class="i" style="width:15px;height:15px"><use href="#i-plus" xlink:href="#i-plus"/></svg></button>'
+      + '</div></div></article>';
+  }).join('');
+}
+
+/* ============ Hero 统计 ============ */
+function renderHero(){
+  $('#hDish').textContent=dishes.length;
+  $('#hCuisine').textContent=cuisines().length;
+  $('#hCat').textContent=cats().length;
+}
+function renderAll(){renderHero();renderChips();renderDishes();renderCart();}
+
+/* ============ 购物车 ============ */
+function cartCount(){return Object.keys(cart).reduce((s,k)=>s+cart[k],0);}
+function cartTotal(){
+  return Object.keys(cart).reduce((s,k)=>{
+    const d=dishes.find(x=>String(x.id)===String(k));
+    return d?s+d.price*cart[k]:s;
+  },0);
+}
+function addToCart(id){
+  cart[id]=(cart[id]||0)+1;saveCart();renderCart();
+  const d=dishes.find(x=>String(x.id)===String(id));
+  toast('已加入购物车：'+(d?d.name:''));
+}
+function changeQty(id,delta){
+  cart[id]=(cart[id]||0)+delta;
+  if(cart[id]<=0)delete cart[id];
+  saveCart();renderCart();
+}
+function renderCart(){
+  $('#cartBadge').textContent=cartCount();
+  const ids=Object.keys(cart);
+  const total=cartTotal();
+  $('#cdTotal').innerHTML='<small>¥</small>'+total;
+  $('#checkoutBtn').disabled=!ids.length;
+  if(!ids.length){
+    $('#cdItems').innerHTML='<div class="cd-empty"><svg class="i"><use href="#i-cart" xlink:href="#i-cart"/></svg><div>购物车还是空的</div><div class="hint">去挑几道喜欢的菜吧</div></div>';
+    return;
+  }
+  $('#cdItems').innerHTML=ids.map(k=>{
+    const d=dishes.find(x=>String(x.id)===String(k));
+    if(!d)return '';
+    return '<div class="cd-item"><div class="nm">'+esc(d.name)+'</div>'
+      + '<div class="qty"><button type="button" data-qminus="'+k+'" aria-label="减少">−</button><span>'+cart[k]+'</span><button type="button" data-qplus="'+k+'" aria-label="增加">+</button></div>'
+      + '<div class="pr">¥'+(d.price*cart[k])+'</div></div>';
+  }).join('');
+}
+function openCart(){$('#cartDrawer').classList.add('on');$('#drawerMask').classList.add('on');}
+function closeCart(){$('#cartDrawer').classList.remove('on');$('#drawerMask').classList.remove('on');}
+
+/* ============ 添加菜品弹窗 ============ */
+function fillSelect(sel,list,newLabel){
+  sel.innerHTML=list.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('')
+    +'<option value="__new__">'+newLabel+'</option>';
+  sel.value=list[0]||'__new__';
+}
+function resetForm(){
+  $('#fName').value='';$('#fPrice').value='';$('#fImg').value='';$('#fDesc').value='';
+  $('#newCuisineInput').value='';$('#newCatInput').value='';
+  $('#newCuisineBox').classList.remove('on');$('#newCatBox').classList.remove('on');
+  fillSelect($('#fCuisine'),cuisines(),'＋ 新增菜系…');
+  fillSelect($('#fCat'),cats(),'＋ 新增分类…');
+  $('#mealChecks').innerHTML=MEALS.map(m=>'<label><input type="checkbox" value="'+esc(m)+'"><span>'+esc(m)+'</span></label>').join('');
+}
+function openAdd(){resetForm();$('#addMask').classList.add('on');}
+function closeAdd(){$('#addMask').classList.remove('on');}
+function saveDish(){
+  const name=$('#fName').value.trim();
+  if(!name){toast('请先填写菜名');return;}
+  const price=Math.max(0,Number($('#fPrice').value)||0);
+  const cuisine=$('#fCuisine').value;
+  const cat=$('#fCat').value;
+  if(cuisine==='__new__'||cat==='__new__'){toast('请先在弹窗里添加并选择新菜系或新分类');return;}
+  const meals=$$('#mealChecks input:checked').map(i=>i.value);
+  if(!meals.length){toast('至少选择一个用餐时段');return;}
+  const nextId=dishes.reduce((m,d)=>Math.max(m,d.id),0)+1;
+  dishes.push({id:nextId,name:name,price:price,cuisine:cuisine,meals:meals,cat:cat,img:$('#fImg').value.trim(),desc:$('#fDesc').value.trim()||'这道菜还没有写描述，期待第一次下厨后的补充。'});
+  saveDishes();closeAdd();renderAll();toast('菜品已添加：'+name);
+}
+function deleteDish(id){
+  const d=dishes.find(x=>String(x.id)===String(id));
+  if(!d)return;
+  if(!confirm('确定要删除「'+d.name+'」吗？'))return;
+  dishes=dishes.filter(x=>String(x.id)!==String(id));
+  delete cart[id];
+  saveDishes();saveCart();renderAll();toast('已删除：'+d.name);
+}
+
+/* ============ Toast ============ */
+let toastTimer=null;
+function toast(msg){
+  const t=$('#toast');t.textContent=msg;t.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('on'),2200);
+}
+
+/* ============ 事件绑定 ============ */
+$('#searchInput').addEventListener('input',e=>{filters.q=e.target.value;renderDishes();});
+$('#resetBtn').addEventListener('click',()=>{
+  filters={q:'',cuisine:'全部',meal:'全部',cat:'全部'};
+  $('#searchInput').value='';renderChips();renderDishes();toast('已重置筛选');
+});
+$('#cuisineChips').addEventListener('click',pickChip);
+$('#mealChips').addEventListener('click',pickChip);
+$('#catChips').addEventListener('click',pickChip);
+function pickChip(e){
+  const btn=e.target.closest('.fchip');if(!btn)return;
+  filters[btn.dataset.key]=btn.dataset.val;renderChips();renderDishes();
+}
+$('#dishGrid').addEventListener('click',e=>{
+  const add=e.target.closest('[data-add]');
+  if(add){addToCart(add.dataset.add);return;}
+  const del=e.target.closest('[data-del]');
+  if(del){deleteDish(del.dataset.del);}
+});
+$('#openAdd').addEventListener('click',openAdd);
+$('#saveDishBtn').addEventListener('click',saveDish);
+$$('[data-close]').forEach(b=>b.addEventListener('click',()=>{closeAdd();closeCart();}));
+$('#addMask').addEventListener('click',e=>{if(e.target.id==='addMask')closeAdd();});
+$('#cartFab').addEventListener('click',openCart);
+$('#closeCart').addEventListener('click',closeCart);
+$('#drawerMask').addEventListener('click',closeCart);
+$('#cdItems').addEventListener('click',e=>{
+  const p=e.target.closest('[data-qplus]'),m=e.target.closest('[data-qminus]');
+  if(p)changeQty(p.dataset.qplus,1);
+  if(m)changeQty(m.dataset.qminus,-1);
+});
+$('#checkoutBtn').addEventListener('click',()=>{
+  const total=cartTotal(),cnt=cartCount();
+  if(!cnt)return;
+  toast('下单成功，共'+cnt+'份、合计 ¥'+total+'（演示环境，未真实支付）');
+  cart={};saveCart();renderCart();setTimeout(closeCart,600);
+});
+$('#fCuisine').addEventListener('change',e=>{$('#newCuisineBox').classList.toggle('on',e.target.value==='__new__');});
+$('#fCat').addEventListener('change',e=>{$('#newCatBox').classList.toggle('on',e.target.value==='__new__');});
+$('#addCuisineBtn').addEventListener('click',()=>{
+  const v=$('#newCuisineInput').value.trim();
+  if(!v){toast('请输入新菜系名称');return;}
+  if(cuisines().indexOf(v)>=0){toast('这个菜系已经存在');}
+  else{
+    const sel=$('#fCuisine');
+    sel.insertAdjacentHTML('beforeend','<option value="'+esc(v)+'">'+esc(v)+'</option>');
+    sel.value=v;$('#newCuisineBox').classList.remove('on');$('#newCuisineInput').value='';
+    toast('新菜系已添加：'+v);
+  }
+});
+$('#addCatBtn').addEventListener('click',()=>{
+  const v=$('#newCatInput').value.trim();
+  if(!v){toast('请输入新分类名称');return;}
+  if(cats().indexOf(v)>=0){toast('这个分类已经存在');}
+  else{
+    const sel=$('#fCat');
+    sel.insertAdjacentHTML('beforeend','<option value="'+esc(v)+'">'+esc(v)+'</option>');
+    sel.value=v;$('#newCatBox').classList.remove('on');$('#newCatInput').value='';
+    toast('新分类已添加：'+v);
+  }
+});
+$('#mealChecks').addEventListener('change',e=>{
+  if(e.target.matches('input[type=checkbox]'))e.target.parentElement.classList.toggle('on',e.target.checked);
+});
+
+/* ============ 初始化 ============ */
+renderAll();
+
+</script>
+</body>
+</html>
