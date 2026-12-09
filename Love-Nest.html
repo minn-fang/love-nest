@@ -440,9 +440,9 @@ button:focus-visible,a:focus-visible{outline:3px solid #FFB1C6;outline-offset:2p
       <div><h1>一起学习的小窝</h1><small>相隔再远，也要一起变好呀</small></div>
     </div>
     <nav class="nav">
+      <a href="#memo" data-view="memo">备忘录</a>
       <a href="#today" data-view="today">今日</a>
       <a href="#calendar" data-view="calendar">日历</a>
-      <a href="#memo" data-view="memo">备忘录</a>
       <a href="#notes" data-view="notes">心里话</a>
       <a href="#moments" data-view="moments">瞬间</a>
     </nav>
@@ -1553,9 +1553,9 @@ function periodAlertCheck() {
 }
 
 /* ============ 视图切换 ============ */
-const VIEWS = ['today', 'calendar', 'memo', 'notes', 'moments'];
+const VIEWS = ['memo', 'today', 'calendar', 'notes', 'moments'];
 function switchView(v) {
-  view = VIEWS.includes(v) ? v : 'today';
+  view = VIEWS.includes(v) ? v : 'memo';
   VIEWS.forEach(id => $('#' + id).classList.toggle('on', id === view));
   $$('.nav a').forEach(a => a.classList.toggle('on', a.dataset.view === view));
 }
@@ -2303,9 +2303,9 @@ setInterval(() => {
 /* ============ 视图切换 & 初始化 ============ */
 window.addEventListener('hashchange', () => {
   const v = location.hash.replace('#', '');
-  switchView(VIEWS.includes(v) ? v : 'today');
+  switchView(VIEWS.includes(v) ? v : 'memo');
 });
-switchView(VIEWS.includes(location.hash.replace('#', '')) ? location.hash.replace('#', '') : 'today');
+switchView(VIEWS.includes(location.hash.replace('#', '')) ? location.hash.replace('#', '') : 'memo');
 meetAutoCheck();
 render();
 refreshCloudStatus();
