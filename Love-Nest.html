@@ -1707,7 +1707,7 @@ $('#clearRecords').addEventListener('click', () => {
 });
 
 /* ============ 渲染：备忘录（事件安排） ============ */
-function memoDueLabel(d) { return d.slice(5).replace('-', '月') + '日'; }
+function memoDueLabel(d) { return d.slice(5).replace('-', '月') + '日 · ' + WEEK[parse(d).getDay()]; }
 function memoItemHTML(m) {
   const he = m.who === 'B';
   const name = esc(m.who === 'A' ? data.couple.nameA : data.couple.nameB);
