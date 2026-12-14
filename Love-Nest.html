@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="异地情侣学习共享空间 - 一起学习的小窝，每天记录学习，按日期回看。">
-<title>一起学习的小窝 · 情侣学习共享空间</title>
+<meta name="description" content="我们的小窝 - 异地情侣学习共享空间，每天记录学习，按日期回看。">
+<title>我们的小窝</title>
 <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192x192.png">
@@ -132,6 +132,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #FFB1C6;outline-offset:2p
 .chip{font-size:12px;font-weight:700;background:var(--pink);color:#fff;padding:3px 11px;border-radius:999px;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pcard.he .chip{background:var(--mint)}
 .sample-tag{font-size:10px;background:#EFE7FB;color:#8B6BC4;padding:2px 8px;border-radius:999px;flex:none}
+.auto-tag{font-size:10px;background:#DFF5EC;color:#2FA07E;padding:2px 8px;border-radius:999px;flex:none}
 .entry .tm{font-size:11px;color:var(--ink-soft);margin-left:auto;flex:none}
 .entry .del{color:#CEBCC1;padding:4px;border-radius:8px;flex:none;transition:.2s}
 .entry .del:hover{color:#E0618A;background:#FFE9F0}
@@ -205,6 +206,20 @@ button:focus-visible,a:focus-visible{outline:3px solid #FFB1C6;outline-offset:2p
 .p-leg{width:14px;height:14px;border-radius:5px;display:inline-block}
 .p-leg.actual{background:linear-gradient(135deg,#FF86A3,#F1547D)}
 .p-leg.predict{background:#FFE2EB;border:1px solid #F7B9CB}
+
+/* 事件档案：备忘录里过期的事件自动收进日历 */
+.cal-arch{margin-top:14px;background:#fff;border-radius:20px;padding:14px 14px 8px;box-shadow:var(--shadow)}
+.cal-arch .hd{display:flex;align-items:center;gap:8px;margin:0 2px 10px}
+.cal-arch .hd b{font-family:var(--font-display);font-size:15px}
+.cal-arch .hd span{font-size:11px;color:var(--ink-soft);margin-left:auto;white-space:nowrap}
+.arch-item{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:10px 12px;border-radius:14px;background:#FBF7F5;border:1px solid #F1EBE8;margin-bottom:8px;transition:.2s}
+.arch-item:hover{background:#FFF4F7;border-color:#FFD7E2;transform:translateY(-1px)}
+.arch-item .ad{flex:none;min-width:58px;text-align:center;font-family:var(--font-display);font-size:12px;color:var(--pink-deep);background:#FFF0F4;border-radius:9px;padding:4px 8px;white-space:nowrap}
+.arch-item .atx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.arch-item .aw{font-size:11px;color:var(--ink-soft);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.arch-item .amin{font-size:11px;color:#B98A1E;background:#FFF4D6;border-radius:999px;padding:1px 8px;flex:none}
+.arch-item .ac{display:block;font-size:13px;line-height:1.6;color:var(--ink);word-break:break-word;white-space:pre-wrap}
+.arch-empty{font-size:12px;color:var(--ink-soft);padding:2px 4px 8px;line-height:1.75}
 
 /* 经期提醒弹窗 */
 .period-alert{text-align:center;padding:28px 22px 24px}
@@ -460,7 +475,8 @@ body.meet-t5{--meet-rgb:240,120,158;--meet-c:#F0789E;--meet-d:#D44E79;--meet-s:#
 }
 
 /* 底部庆典横幅 */
-.meet-ribbon{position:fixed;left:50%;bottom:18px;z-index:39;transform:translateX(-50%);pointer-events:none;white-space:nowrap;background:var(--meet-grad);color:#fff;font-family:var(--font-display);font-size:15px;letter-spacing:.08em;padding:9px 24px;border-radius:999px;box-shadow:0 12px 26px rgba(var(--meet-rgb),.42);animation:meetRibbon 2.6s ease-in-out infinite}
+.meet-ribbon{display:none;position:fixed;left:50%;bottom:18px;z-index:39;transform:translateX(-50%);pointer-events:none;white-space:nowrap;background:var(--meet-grad,#FF8BA7);color:#fff;font-family:var(--font-display);font-size:15px;letter-spacing:.08em;padding:9px 24px;border-radius:999px;box-shadow:0 12px 26px rgba(var(--meet-rgb),.42);animation:meetRibbon 2.6s ease-in-out infinite}
+.meet-ribbon.on{display:block}
 @keyframes meetRibbon{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.06)}}
 
 /* 右下角浮动入口（弹窗当天只自动弹一次，之后可点它回看） */
@@ -516,7 +532,7 @@ body.meet-t5{--meet-rgb:240,120,158;--meet-c:#F0789E;--meet-d:#D44E79;--meet-s:#
   <header class="topbar">
     <div class="logo">
       <span class="heart"><svg class="i" style="width:20px;height:20px"><use href="#i-heart" xlink:href="#i-heart"/></svg></span>
-      <div><h1>一起学习的小窝</h1><small>相隔再远，也要一起变好呀</small></div>
+      <div><h1>我们的小窝</h1><small>相隔再远，也要一起变好呀</small></div>
     </div>
     <nav class="nav">
       <a href="#memo" data-view="memo">备忘录</a>
@@ -572,7 +588,7 @@ body.meet-t5{--meet-rgb:240,120,158;--meet-c:#F0789E;--meet-d:#D44E79;--meet-s:#
   <section class="section" id="calendar">
     <div class="sec-h">
       <span class="t">打卡日历</span>
-      <span class="note">点点小圆点，看看谁学了</span>
+      <span class="note">点点日期看当天，过期事件自动归档</span>
     </div>
     <div class="period-card" id="periodCard"></div>
     <div class="cal-card">
@@ -593,6 +609,7 @@ body.meet-t5{--meet-rgb:240,120,158;--meet-c:#F0789E;--meet-d:#D44E79;--meet-s:#
         <span>点击日期查看当天记录</span>
       </div>
     </div>
+    <div class="cal-arch" id="calArch"></div>
   </section>
 
   <!-- ===== 视图：备忘录 ===== -->
@@ -601,7 +618,7 @@ body.meet-t5{--meet-rgb:240,120,158;--meet-c:#F0789E;--meet-d:#D44E79;--meet-s:#
       <span class="t">备忘录 · 事件安排</span>
       <button class="edit" id="openMemo"><svg class="i" style="width:15px;height:15px"><use href="#i-plus" xlink:href="#i-plus"/></svg>添加事件</button>
     </div>
-    <div class="notes-note">给 TA 留的提醒和心愿：按发生时间排序，最近要发生的排前面，发生过的会变灰保留</div>
+    <div class="notes-note">给 TA 留的提醒和心愿：按发生时间排序，最近要发生的排前面；过期的事件会自动归档到「日历」，并行记入当天对应人的「今日学习」（默认 30 分钟 · 努力）</div>
     <div class="wall" id="memoBox"></div>
   </section>
 
@@ -1442,7 +1459,7 @@ let replyOpenNote = null;
 let momentFiles = [];
 
 /* ============ 渲染：顶栏与统计 ============ */
-function render() { renderBadge(); renderStats(); renderDateNav(); renderProgress(); renderRecords(); renderPeriodCard(); renderCalendar(); renderMemo(); renderNotes(); renderMoments(); }
+function render() { memoArchiveSync(); renderBadge(); renderStats(); renderDateNav(); renderProgress(); renderRecords(); renderPeriodCard(); renderCalendar(); renderMemo(); renderNotes(); renderMoments(); }
 
 function renderBadge() {
   const n = dayDiff(todayStr(), data.couple.startDate);
@@ -1509,6 +1526,7 @@ function entryHTML(r) {
   return '<div class="entry" data-id="' + r.id + '">' +
     '<div class="top"><span class="chip">' + esc(r.subject) + '</span>' +
     (r.sample ? '<span class="sample-tag">示例</span>' : '') +
+    (r.fromMemo ? '<span class="auto-tag">事件归档</span>' : '') +
     '<span class="tm">' + esc(r.time) + '</span>' +
     '<button class="del" data-del="' + r.id + '" aria-label="删除这条记录"><svg class="i" style="width:15px;height:15px"><use href="#i-trash" xlink:href="#i-trash"/></svg></button></div>' +
     (r.content ? '<div class="tx">' + esc(r.content) + '</div>' : '') +
@@ -1563,6 +1581,7 @@ function renderCalendar() {
   $('#calGrid').innerHTML = cells;
   $('#calLegA').textContent = data.couple.nameA;
   $('#calLegB').textContent = data.couple.nameB;
+  renderCalArch();
 }
 
 /* ============ 经期预测模块 ============ */
@@ -1815,6 +1834,72 @@ $('#clearRecords').addEventListener('click', () => {
   showToast('已清空，从今天开始重新记录吧');
 });
 
+/* ============ 事件归档：备忘录过期 → 自动归纳进日历 → 自动写入当天学习 ============ */
+const ARCHIVE_MINUTES = 30;   // 归档事件默认学习时长（半小时）
+const ARCHIVE_MOOD = 'hard';  // 归档事件默认心情：努力
+/* 每次渲染前同步一次：只处理「没归档、没被主动删除、日期已过」的事件。
+ * 主动删除的事件会从 data.memos 彻底移除，因此永远不会被归纳进日历。 */
+function memoArchiveSync() {
+  const t = todayStr();
+  let changed = false;
+  (data.memos || []).forEach(m => {
+    if (!m.due) m.due = m.date || t;
+    if (m.archived || m.deleted) return;   // 已归档 / 已删除的跳过
+    if (m.due >= t) return;                // 还没过期的留在备忘录
+    m.archived = true;
+    m.archivedAt = t;
+    changed = true;
+    // 自动写入对应人的「今日学习」：默认 30 分钟、心情「努力」
+    const who = m.who === 'B' ? 'B' : 'A';
+    const day = m.due;
+    const recId = 'a-' + m.id;
+    const recs = (data.records[day] = data.records[day] || []);
+    m.recId = recId;
+    if (!recs.some(r => r.id === recId || r.fromMemo === m.id)) {
+      recs.push({
+        id: recId, date: day, who,
+        subject: '备忘事件',
+        content: m.content,
+        minutes: ARCHIVE_MINUTES,
+        mood: ARCHIVE_MOOD,
+        time: m.time || '20:00',
+        sample: false,
+        fromMemo: m.id
+      });
+    }
+  });
+  if (changed) persist(data);
+  return changed;
+}
+/* 日历里的「事件档案」：按当前查看的月份列出已归档事件 */
+function renderCalArch() {
+  const box = $('#calArch'); if (!box) return;
+  const ym = monthCursor.slice(0, 7);
+  const list = (data.memos || [])
+    .filter(m => m.archived && (m.due || '').slice(0, 7) === ym)
+    .sort((a, b) => b.due.localeCompare(a.due) || (b.time || '').localeCompare(a.time || ''));
+  const head = '<div class="hd"><svg class="i" style="width:16px;height:16px;color:#B98A1E"><use href="#i-note" xlink:href="#i-note"/></svg><b>事件档案</b>' +
+    '<span>' + ym.slice(0, 4) + '年' + Number(ym.slice(5)) + '月 · ' + list.length + ' 件</span></div>';
+  if (!list.length) {
+    box.innerHTML = head + '<div class="arch-empty">这个月还没有归档的事件。备忘录里过期的事件会自动收进这里，同时记到当天对应人的「今日学习」里（默认 30 分钟 · 努力）。</div>';
+    return;
+  }
+  box.innerHTML = head + list.map(m => {
+    const name = esc(m.who === 'A' ? data.couple.nameA : data.couple.nameB);
+    const d = parse(m.due);
+    return '<button class="arch-item" data-arch="' + m.id + '" aria-label="查看 ' + m.due + ' 的事件">' +
+      '<span class="ad">' + (d.getMonth() + 1) + '月' + d.getDate() + '日</span>' +
+      '<span class="atx"><span class="aw">' + name + ' · 已归档 <span class="amin">学习 +' + ARCHIVE_MINUTES + ' 分钟</span></span>' +
+      '<span class="ac">' + esc(m.content) + '</span></span></button>';
+  }).join('');
+}
+$('#calArch').addEventListener('click', e => {
+  const b = e.target.closest('[data-arch]'); if (!b) return;
+  const m = (data.memos || []).find(x => x.id === b.dataset.arch); if (!m) return;
+  cur = m.due; monthCursor = m.due.slice(0, 7) + '-01';
+  switchView('today'); render();
+});
+
 /* ============ 渲染：备忘录（事件安排） ============ */
 function memoDueLabel(d) { return d.slice(5).replace('-', '月') + '日 · ' + WEEK[parse(d).getDay()]; }
 function memoItemHTML(m) {
@@ -1846,16 +1931,18 @@ function memoGroupHTML(list, past) {
 function renderMemo() {
   const today = todayStr();
   const memos = (data.memos || []).slice().map(m => { if (!m.due) m.due = m.date || today; return m; });
-  if (!memos.length) {
-    $('#memoBox').innerHTML = '<div class="empty"><svg class="i" style="width:44px;height:44px;color:#FFC4D6"><use href="#i-note" xlink:href="#i-note"/></svg><p>还没有事件安排</p><p class="hint">点右上角「添加事件」，把接下来要做的事记下来</p></div>';
+  const archCount = memos.filter(m => m.archived).length;
+  const cmp = (a, b) => a.due.localeCompare(b.due) || (b.time || '').localeCompare(a.time || '');
+  // 过期事件已在 memoArchiveSync() 里归档到日历，备忘录只留「待发生」
+  const active = memos.filter(m => !m.archived && m.due >= today).sort(cmp);
+  if (!active.length) {
+    $('#memoBox').innerHTML = '<div class="empty"><svg class="i" style="width:44px;height:44px;color:#FFC4D6"><use href="#i-note" xlink:href="#i-note"/></svg>' +
+      (archCount ? '<p>没有待发生的事件</p><p class="hint">已经过期的 ' + archCount + ' 件都归档到「日历」里啦，去翻翻过往</p>'
+                 : '<p>还没有事件安排</p><p class="hint">点右上角「添加事件」，把接下来要做的事记下来</p>') + '</div>';
     return;
   }
-  const cmp = (a, b) => a.due.localeCompare(b.due) || (b.time || '').localeCompare(a.time || '');
-  const active = memos.filter(m => m.due >= today).sort(cmp);
-  const past = memos.filter(m => m.due < today).sort((a, b) => b.due.localeCompare(a.due) || (b.time || '').localeCompare(a.time || ''));
-  let html = '';
-  if (active.length) html += '<div class="memo-sec">待发生 · ' + active.length + ' 件</div>' + memoGroupHTML(active, false);
-  if (past.length) html += '<div class="memo-sec sec-past">已发生 · ' + past.length + ' 件</div>' + memoGroupHTML(past, true);
+  let html = '<div class="memo-sec">待发生 · ' + active.length + ' 件</div>' + memoGroupHTML(active, false);
+  if (archCount) html += '<div class="notes-note" style="margin:8px 2px 0">已归档 ' + archCount + ' 件过期事件，去「日历」的「事件档案」查看过往</div>';
   $('#memoBox').innerHTML = html;
 }
 
@@ -1949,9 +2036,15 @@ $('#saveNote').addEventListener('click', () => {
 $('#memoBox').addEventListener('click', e => {
   const b = e.target.closest('[data-mdel]'); if (!b) return;
   if (!confirm('要撕掉这张纸条吗？')) return;
+  const gone = (data.memos || []).find(m => m.id === b.dataset.mdel);
+  // 主动删除的事件：连归档时自动生成的那条学习记录一起清掉，绝不再归纳
+  if (gone && gone.recId && data.records[gone.due]) {
+    data.records[gone.due] = data.records[gone.due].filter(r => r.id !== gone.recId && r.fromMemo !== gone.id);
+    if (!data.records[gone.due].length) delete data.records[gone.due];
+  }
   data.memos = (data.memos || []).filter(m => m.id !== b.dataset.mdel);
   persist(data); render();
-  showToast('纸条已撕掉');
+  showToast(gone && gone.archived ? '纸条和日历里的归档一起删掉了' : '纸条已撕掉');
 });
 $('#noteBox').addEventListener('click', e => {
   const b = e.target.closest('[data-ndel]');
@@ -2406,7 +2499,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#annivM
 /* 页面长期挂着时跨到纪念日也能触发；离开纪念日则收起氛围层 */
 let _annivDay = todayStr();
 setInterval(() => {
-  if (todayStr() !== _annivDay) { _annivDay = todayStr(); annivSync(); periodAlertCheck(); meetAutoCheck(); meetDaySync(); }
+  if (todayStr() !== _annivDay) { _annivDay = todayStr(); annivSync(); periodAlertCheck(); meetAutoCheck(); meetDaySync(); memoArchiveSync(); render(); }
 }, 60000);
 
 /* ============ 见面日：盛大庆典 + 当天一次惊喜弹窗 ============ */
@@ -2511,6 +2604,8 @@ function meetDayTeardown() {
   if (cele) cele.classList.remove('on');
   const tab = $('#meetTab');
   if (tab) tab.classList.remove('on');
+  const ribbon = $('#meetRibbon');
+  if (ribbon) { ribbon.classList.remove('on'); ribbon.textContent = '我们见面啦'; }
   closeMask('meetMask');
 }
 /* 见面日同步：当天布置装饰且弹窗仅一次；非当天全部撤下 */
@@ -2524,6 +2619,7 @@ function meetDaySync() {
     buildMeetConfetti(theme);
     const p = todayStr().split('-').map(Number);
     $('#meetRibbon').textContent = '我们见面啦 · ' + p[1] + '月' + p[2] + '日';
+    $('#meetRibbon').classList.add('on');
     $('#meetCelebr').classList.add('on');
     $('#meetTab').classList.add('on');
     let shown = '';
