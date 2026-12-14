@@ -419,6 +419,85 @@ button:focus-visible,a:focus-visible{outline:3px solid #FFB1C6;outline-offset:2p
   .anniv-days b{font-size:38px}
   .anniv-title{font-size:20px}
 }
+
+/* ============ 见面日盛大庆典（只在“下次见面”当天出现） ============ */
+/* 5 套主题：按累计见面次数轮换，每一次见面的小窝都不一样 */
+body.meet-t1{--meet-rgb:255,139,167;--meet-c:#FF8BA7;--meet-d:#F26D92;--meet-s:#FFE3EC;--meet-grad:linear-gradient(135deg,#FFB1C6,#FF8BA7)}
+body.meet-t2{--meet-rgb:244,180,90;--meet-c:#F4B45A;--meet-d:#DD9227;--meet-s:#FDEFD6;--meet-grad:linear-gradient(135deg,#FFD98E,#F0A845)}
+body.meet-t3{--meet-rgb:157,132,232;--meet-c:#9D84E8;--meet-d:#7456D4;--meet-s:#EDE7FB;--meet-grad:linear-gradient(135deg,#B9A0EC,#8266DE)}
+body.meet-t4{--meet-rgb:95,199,168;--meet-c:#5FC7A8;--meet-d:#2FA07E;--meet-s:#DFF5EC;--meet-grad:linear-gradient(135deg,#7FD4B8,#9CC9F0)}
+body.meet-t5{--meet-rgb:240,120,158;--meet-c:#F0789E;--meet-d:#D44E79;--meet-s:#FCE4EC;--meet-grad:linear-gradient(135deg,#FF9EB5,#EE6E97)}
+
+.meet-cele{display:none;position:fixed;inset:0;z-index:38;pointer-events:none;overflow:hidden}
+.meet-cele.on{display:block}
+.meet-glow{position:absolute;left:-10%;right:-10%;top:-12%;height:62%;background:radial-gradient(closest-side,rgba(var(--meet-rgb),.24),rgba(var(--meet-rgb),.06) 62%,transparent 78%)}
+
+/* 顶部三角彩旗 */
+.meet-bunting{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:0 8px;border-top:4px solid rgba(var(--meet-rgb),.6)}
+.meet-bunting i{flex:none;width:24px;height:32px;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top center;animation:meetSway 3s ease-in-out infinite}
+@keyframes meetSway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+
+/* 两侧升空气球 */
+.meet-balloons{position:absolute;inset:0}
+.meet-balloons .mb{position:absolute;bottom:-130px;border-radius:50% 50% 48% 48%/55% 55% 45% 45%;opacity:.94;animation:meetRise linear infinite;will-change:transform}
+.meet-balloons .mb::before{content:'';position:absolute;top:10%;left:18%;width:26%;height:22%;border-radius:50%;background:rgba(255,255,255,.55)}
+.meet-balloons .mb::after{content:'';position:absolute;left:50%;top:100%;width:2px;height:48px;background:linear-gradient(rgba(var(--meet-rgb),.75),rgba(var(--meet-rgb),0))}
+@keyframes meetRise{
+  0%{transform:translateY(0) translateX(0) rotate(-4deg)}
+  50%{transform:translateY(-56vh) translateX(20px) rotate(5deg)}
+  100%{transform:translateY(-118vh) translateX(-12px) rotate(-3deg)}
+}
+
+/* 满屏飘落彩带 / 爱心 / 星星 */
+.meet-confetti{position:absolute;inset:0}
+.meet-confetti i{position:absolute;top:-6%;opacity:.92;animation:meetFall linear infinite;will-change:transform}
+.meet-confetti .mc-piece{border-radius:2px}
+.meet-confetti .mc-heart,.meet-confetti .mc-star{background:none!important;color:var(--meet-c)}
+.meet-confetti svg{width:100%;height:100%;display:block;fill:currentColor}
+@keyframes meetFall{
+  0%{transform:translateY(-5vh) rotate(0)}
+  100%{transform:translateY(110vh) rotate(720deg)}
+}
+
+/* 底部庆典横幅 */
+.meet-ribbon{position:fixed;left:50%;bottom:18px;z-index:39;transform:translateX(-50%);pointer-events:none;white-space:nowrap;background:var(--meet-grad);color:#fff;font-family:var(--font-display);font-size:15px;letter-spacing:.08em;padding:9px 24px;border-radius:999px;box-shadow:0 12px 26px rgba(var(--meet-rgb),.42);animation:meetRibbon 2.6s ease-in-out infinite}
+@keyframes meetRibbon{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.06)}}
+
+/* 右下角浮动入口（弹窗当天只自动弹一次，之后可点它回看） */
+.meet-tab{position:fixed;right:15px;bottom:74px;z-index:40;width:46px;height:46px;border-radius:50%;background:#fff;color:var(--meet-d);display:none;place-items:center;border:1.5px solid var(--meet-s);box-shadow:0 8px 22px rgba(var(--meet-rgb),.42);transition:.2s}
+.meet-tab.on{display:grid}
+.meet-tab:hover{transform:scale(1.08)}
+.meet-tab svg{width:21px;height:21px}
+
+/* 惊喜弹窗 */
+.meet-mask{position:fixed;inset:0;z-index:72;display:none;place-items:center;padding:18px;background:rgba(70,48,58,.46);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.meet-mask.on{display:grid}
+.meet-card{position:relative;z-index:2;width:min(410px,100%);max-height:88vh;overflow:auto;border-radius:28px;padding:26px 22px 22px;text-align:center;background:linear-gradient(180deg,#FFFDFC 0%,var(--meet-s) 72%,#FFFDFC 100%);border:1.5px solid var(--meet-s);box-shadow:0 30px 72px rgba(var(--meet-rgb),.36);animation:meetPop .46s cubic-bezier(.18,1.2,.42,1) both}
+@keyframes meetPop{from{transform:scale(.82) translateY(14px);opacity:0}to{transform:none;opacity:1}}
+.meet-x{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:11px;background:var(--meet-s);color:var(--meet-d);display:grid;place-items:center;transition:.2s}
+.meet-x:hover{transform:scale(1.06)}
+.meet-x svg{width:16px;height:16px}
+.meet-kicker{font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--meet-d)}
+.meet-title{font-family:var(--font-display);font-size:34px;margin-top:8px;color:var(--meet-d);line-height:1.2;animation:meetTitleBeat 1.6s ease-in-out infinite}
+@keyframes meetTitleBeat{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.meet-duo{display:flex;align-items:center;justify-content:center;gap:10px;margin:16px 0 4px}
+.meet-duo img{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid #fff;box-shadow:0 6px 14px rgba(var(--meet-rgb),.34)}
+.meet-duo i{flex:none;width:20px;height:20px;color:var(--meet-c);animation:beat 1.2s ease-in-out infinite}
+.meet-duo i svg{width:100%;height:100%;fill:currentColor;display:block}
+.meet-line{font-size:14px;color:#6C565D;line-height:1.85;margin:10px 2px 0;min-height:3.6em}
+.meet-since{font-size:11px;color:var(--ink-soft);margin-top:8px}
+.meet-btns{display:flex;gap:10px;margin-top:18px}
+.meet-btns button{flex:1;border-radius:15px;padding:12px 10px;font-weight:700;font-size:14px;transition:.2s}
+.meet-primary{background:var(--meet-grad);color:#fff;box-shadow:0 8px 18px rgba(var(--meet-rgb),.4)}
+.meet-primary:hover{filter:brightness(1.05)}
+.meet-ghost{background:var(--meet-s);color:var(--meet-d)}
+.meet-ghost:hover{filter:brightness(.97)}
+@media(max-width:520px){
+  .meet-bunting i{width:18px;height:26px}
+  .meet-card{padding:22px 16px 16px}
+  .meet-title{font-size:28px}
+  .meet-ribbon{font-size:13px;padding:8px 18px}
+}
 </style>
 </head>
 <body>
@@ -746,6 +825,34 @@ button:focus-visible,a:focus-visible{outline:3px solid #FFB1C6;outline-offset:2p
     <div class="anniv-btns">
       <button class="anniv-ghost" id="annivFw">放一朵烟花</button>
       <button class="anniv-primary" id="annivOk">收下这份心意</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 见面日盛大庆典（只在“下次见面”当天启用，当天自动弹窗一次） ===== -->
+<div class="meet-cele" id="meetCelebr" aria-hidden="true">
+  <div class="meet-glow"></div>
+  <div class="meet-bunting" id="meetBunting"></div>
+  <div class="meet-balloons" id="meetBalloons"></div>
+  <div class="meet-confetti" id="meetConfetti"></div>
+</div>
+<div class="meet-ribbon" id="meetRibbon">我们见面啦</div>
+<button class="meet-tab" id="meetTab" aria-label="查看今天的见面庆典" title="今天我们见面啦">
+  <svg class="i"><use href="#i-gift" xlink:href="#i-gift"/></svg>
+</button>
+<div class="meet-mask" id="meetMask">
+  <div class="meet-card">
+    <button class="meet-x" id="meetX" aria-label="关闭见面弹窗">
+      <svg class="i"><use href="#i-close" xlink:href="#i-close"/></svg>
+    </button>
+    <div class="meet-kicker" id="meetKicker">见面日 · 小窝盛大庆典</div>
+    <div class="meet-title" id="meetTitle">我们见面啦</div>
+    <div class="meet-duo" id="meetDuo"></div>
+    <div class="meet-line" id="meetLine"></div>
+    <div class="meet-since" id="meetSince"></div>
+    <div class="meet-btns">
+      <button class="meet-ghost" id="meetOk">进入小窝</button>
+      <button class="meet-primary" id="meetFire">一起看烟花</button>
     </div>
   </div>
 </div>
@@ -1284,6 +1391,7 @@ async function cloudDownload(manual) {
     saveLocal(data);
     render();
     periodAlertCheck();
+    meetDaySync();
     cloud.lastSync = new Date().toLocaleString('zh-CN', { hour12: false });
     saveCloud();
     setCloudState('ok', '已从云端下载 · ' + cloud.lastSync);
@@ -1694,6 +1802,7 @@ $('#saveSettings').addEventListener('click', () => {
   };
   readCloudFields();
   persist(data); closeMask('setMask'); render();
+  meetDaySync();
   refreshCloudStatus();
   showToast('设置已保存，小窝又温馨了一点');
 });
@@ -2297,8 +2406,149 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#annivM
 /* 页面长期挂着时跨到纪念日也能触发；离开纪念日则收起氛围层 */
 let _annivDay = todayStr();
 setInterval(() => {
-  if (todayStr() !== _annivDay) { _annivDay = todayStr(); annivSync(); periodAlertCheck(); meetAutoCheck(); }
+  if (todayStr() !== _annivDay) { _annivDay = todayStr(); annivSync(); periodAlertCheck(); meetAutoCheck(); meetDaySync(); }
 }, 60000);
+
+/* ============ 见面日：盛大庆典 + 当天一次惊喜弹窗 ============ */
+const MEET_POPUP_KEY = 'qlp-meetday-popup-v1';
+const MEET_THEMES = [
+  { name: '粉甜气球', kicker: '见面日 · 粉甜气球庆典', colors: ['#FF8BA7', '#FFB1C6', '#F26D92', '#FFC9D9', '#FF6F91'] },
+  { name: '金色庆典', kicker: '见面日 · 金色星光庆典', colors: ['#F4C95D', '#F4B45A', '#FFB37E', '#E0A449', '#FFD98E'] },
+  { name: '梦幻星空', kicker: '见面日 · 梦幻星空庆典', colors: ['#B9A0EC', '#9D84E8', '#8FB6F0', '#C9B8F5', '#7E5FD6'] },
+  { name: '彩虹糖果', kicker: '见面日 · 彩虹糖果庆典', colors: ['#FF8BA7', '#FFD98E', '#7FD4B8', '#B9A0EC', '#9CC9F0', '#FFB37E'] },
+  { name: '浪漫花海', kicker: '见面日 · 浪漫花海庆典', colors: ['#F26D92', '#FF9EB5', '#E58FB5', '#FFB3C7', '#D97BA0'] }
+];
+const MEET_LINES = [
+  '攒了好久的想念，今天终于可以一把抱住你啦',
+  '倒计时归零，我们见面啦，今天的每一分钟都要一起过',
+  '异地的日子先暂停，接下来是牵手、碰杯和面对面说晚安',
+  '跨越一千多公里的拥抱，今天准时送达，签收一下呀',
+  '好久不见，其实是每天都想见，今天总算把想念换成见面啦',
+  '见面的意义就是：想说的话，可以直接看着你的眼睛说',
+  '所有等待都在今天有了答案，我们见面啦，真好'
+];
+function meetIsToday() { return !!(data.couple.meetDate) && data.couple.meetDate === todayStr(); }
+/* 主题按累计见面次数轮换：第 1 次一套、第 2 次一套，5 次一轮，每次都不一样 */
+function meetThemeIndex() {
+  const n = Math.max(0, Math.round(Number(data.couple.meetCount) || 0));
+  return n % MEET_THEMES.length;
+}
+/* 顶部三角彩旗 */
+function buildMeetBunting(theme) {
+  const box = $('#meetBunting');
+  box.innerHTML = '';
+  const n = innerWidth < 520 ? 12 : 17;
+  for (let i = 0; i < n; i++) {
+    const f = document.createElement('i');
+    f.style.background = theme.colors[i % theme.colors.length];
+    f.style.animationDelay = ((i % 4) * 0.18).toFixed(2) + 's';
+    f.style.animationDuration = (2.6 + (i % 3) * 0.4).toFixed(1) + 's';
+    box.appendChild(f);
+  }
+}
+/* 两侧升空气球 */
+function buildMeetBalloons(theme) {
+  const box = $('#meetBalloons');
+  box.innerHTML = '';
+  const n = innerWidth < 520 ? 6 : 9;
+  for (let i = 0; i < n; i++) {
+    const b = document.createElement('i');
+    b.className = 'mb';
+    const col = theme.colors[i % theme.colors.length];
+    b.style.background = 'radial-gradient(circle at 32% 26%, rgba(255,255,255,.75) 0%, ' + col + ' 48%)';
+    const side = i % 2 === 0 ? 'left' : 'right';
+    b.style[side] = (3 + Math.floor(i / 2) * (innerWidth < 520 ? 12 : 9) + Math.random() * 3).toFixed(1) + '%';
+    const size = 46 + Math.random() * 22;
+    b.style.width = size.toFixed(0) + 'px';
+    b.style.height = (size * 1.22).toFixed(0) + 'px';
+    b.style.animationDuration = (9 + Math.random() * 7).toFixed(1) + 's';
+    b.style.animationDelay = (-Math.random() * 12).toFixed(1) + 's';
+    box.appendChild(b);
+  }
+}
+/* 满屏飘落彩带、爱心与星星 */
+function buildMeetConfetti(theme) {
+  const box = $('#meetConfetti');
+  box.innerHTML = '';
+  const n = innerWidth < 520 ? 20 : 30;
+  for (let i = 0; i < n; i++) {
+    const c = document.createElement('i');
+    const r = Math.random();
+    if (r < 0.22) {
+      c.className = 'mc-heart';
+      c.innerHTML = '<svg viewBox="0 0 24 24"><use href="#i-heart" xlink:href="#i-heart"/></svg>';
+    } else if (r < 0.4) {
+      c.className = 'mc-star';
+      c.innerHTML = '<svg viewBox="0 0 24 24"><use href="#i-sparkle" xlink:href="#i-sparkle"/></svg>';
+    } else {
+      c.className = 'mc-piece';
+    }
+    c.style.left = (Math.random() * 100).toFixed(1) + '%';
+    if (c.className === 'mc-piece') c.style.background = theme.colors[i % theme.colors.length];
+    c.style.animationDuration = (6 + Math.random() * 7).toFixed(1) + 's';
+    c.style.animationDelay = (-Math.random() * 10).toFixed(1) + 's';
+    const s = 8 + Math.random() * 8;
+    c.style.width = s.toFixed(1) + 'px';
+    c.style.height = (r < 0.5 ? s * 0.5 : s).toFixed(1) + 'px';
+    box.appendChild(c);
+  }
+}
+function openMeetPopup() {
+  const theme = MEET_THEMES[meetThemeIndex()];
+  $('#meetKicker').textContent = theme.kicker;
+  $('#meetTitle').textContent = '我们见面啦';
+  $('#meetDuo').innerHTML = mascotImg('A') +
+    '<i><svg viewBox="0 0 24 24"><use href="#i-heart" xlink:href="#i-heart"/></svg></i>' +
+    mascotImg('B');
+  $('#meetLine').textContent = MEET_LINES[Math.floor(Math.random() * MEET_LINES.length)];
+  const p = todayStr().split('-').map(Number);
+  $('#meetSince').textContent = p[1] + '月' + p[2] + '日 · 第 ' + (Math.round(Number(data.couple.meetCount) || 0)) + ' 次见面';
+  openMask('meetMask');
+}
+function meetDayTeardown() {
+  for (let k = 1; k <= MEET_THEMES.length; k++) document.body.classList.remove('meet-t' + k);
+  const cele = $('#meetCelebr');
+  if (cele) cele.classList.remove('on');
+  const tab = $('#meetTab');
+  if (tab) tab.classList.remove('on');
+  closeMask('meetMask');
+}
+/* 见面日同步：当天布置装饰且弹窗仅一次；非当天全部撤下 */
+function meetDaySync() {
+  if (meetIsToday()) {
+    const idx = meetThemeIndex(), theme = MEET_THEMES[idx];
+    for (let k = 1; k <= MEET_THEMES.length; k++) document.body.classList.remove('meet-t' + k);
+    document.body.classList.add('meet-t' + (idx + 1));
+    buildMeetBunting(theme);
+    buildMeetBalloons(theme);
+    buildMeetConfetti(theme);
+    const p = todayStr().split('-').map(Number);
+    $('#meetRibbon').textContent = '我们见面啦 · ' + p[1] + '月' + p[2] + '日';
+    $('#meetCelebr').classList.add('on');
+    $('#meetTab').classList.add('on');
+    let shown = '';
+    try { shown = localStorage.getItem(MEET_POPUP_KEY) || ''; } catch (e) {}
+    if (shown !== todayStr()) {
+      openMeetPopup();
+      try { localStorage.setItem(MEET_POPUP_KEY, todayStr()); } catch (e) {}
+    }
+  } else {
+    meetDayTeardown();
+  }
+}
+/* 复用现有烟花引擎：先退场弹窗，再放一整场盛大烟花 */
+function meetFireworks() {
+  closeMask('meetMask');
+  setTimeout(() => fireworksShow(innerWidth < 520 ? 12 : 16), 150);
+}
+$('#meetX').addEventListener('click', () => closeMask('meetMask'));
+$('#meetOk').addEventListener('click', () => closeMask('meetMask'));
+$('#meetFire').addEventListener('click', meetFireworks);
+$('#meetTab').addEventListener('click', openMeetPopup);
+$('#meetMask').addEventListener('click', e => { if (e.target.id === 'meetMask') closeMask('meetMask'); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && $('#meetMask').classList.contains('on')) closeMask('meetMask');
+});
 
 /* ============ 视图切换 & 初始化 ============ */
 window.addEventListener('hashchange', () => {
@@ -2307,6 +2557,7 @@ window.addEventListener('hashchange', () => {
 });
 switchView(VIEWS.includes(location.hash.replace('#', '')) ? location.hash.replace('#', '') : 'memo');
 meetAutoCheck();
+meetDaySync();
 render();
 refreshCloudStatus();
 if (cloudOk()) cloudDownload(false);
