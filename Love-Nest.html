@@ -1681,11 +1681,27 @@ function periodAlertCheck() {
 
 /* ============ 视图切换 ============ */
 const VIEWS = ['memo', 'today', 'calendar', 'notes', 'moments'];
+/* 地址栏哈希跟随当前视图。从日历点进「今日」时哈希会变成 #today，
+   这样再点「日历」哈希必然发生改变，切换不会再被丢弃 */
+function setHash(v) {
+  if (location.hash.replace('#', '') === v) return;
+  try { history.replaceState(null, '', '#' + v); }
+  catch (e) { location.hash = v; }
+}
 function switchView(v) {
   view = VIEWS.includes(v) ? v : 'memo';
   VIEWS.forEach(id => $('#' + id).classList.toggle('on', id === view));
   $$('.nav a').forEach(a => a.classList.toggle('on', a.dataset.view === view));
+  setHash(view);
 }
+/* 导航自己接管点击：不依赖哈希是否变化，重复点同一个栏目也一定切回去 */
+$$('.nav a[data-view]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    switchView(a.dataset.view);
+    window.scrollTo(0, 0);
+  });
+});
 /* ============ Toast ============ */
 let toastTimer;
 function showToast(msg) {
