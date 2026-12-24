@@ -372,11 +372,15 @@ button:focus-visible,a:focus-visible{outline:3px solid #FFB1C6;outline-offset:2p
 
 /* ============ 窄屏微调 ============ */
 @media(max-width:520px){
-  .topbar{flex-wrap:wrap;padding:12px}
+  .topbar{flex-wrap:wrap;align-items:flex-start;gap:10px;padding:12px}
+  .logo{flex:1 1 0%;min-width:0;align-items:flex-start}
+  .logo .heart{margin-top:1px}
+  .logo>div{flex:1;min-width:0}
   .logo h1{font-size:18px}
+  .logo small{white-space:normal;line-height:1.45;margin-top:2px}
   .nav{margin-left:0;order:3;width:100%;justify-content:flex-start}
   .nav a{flex:none;text-align:center;padding:8px 14px}
-  .days-badge{padding:6px 10px;font-size:12px}
+  .days-badge{align-self:flex-start;margin-top:1px;padding:6px 10px;font-size:12px}
   .stats{grid-template-columns:repeat(2,1fr)}
   .date-nav .d{font-size:15px}
 }
